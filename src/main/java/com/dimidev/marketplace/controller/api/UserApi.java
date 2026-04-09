@@ -1,0 +1,41 @@
+package com.dimidev.marketplace.controller.api;
+
+import com.dimidev.marketplace.dto.user.AvatarResponse;
+import com.dimidev.marketplace.dto.user.UserCreateUpdateDto;
+import com.dimidev.marketplace.dto.user.UserDto;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.parameters.RequestBody;
+import io.swagger.v3.oas.annotations.tags.Tag;
+
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.Min;
+import org.springframework.http.MediaType;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.util.List;
+
+@Tag(name = "Users", description = "Управление пользователями")
+public interface UserApi {
+
+    @Operation(summary = "Обновить пользователя по id")
+    UserDto update(@Min(1) Long id, @Valid UserCreateUpdateDto dto);
+
+    @Operation(summary = "Получить пользователя по id")
+    UserDto getById(@Min(1) Long id);
+
+    @Operation(summary = "Получить всех пользователей")
+    List<UserDto> getAll();
+
+    @Operation(summary = "Удалить пользователя по id")
+    void deleteById(@Min(1) Long id);
+
+    @Operation(
+            summary = "Установить или изменить фото профиля (аватар)",
+            requestBody = @RequestBody(
+                    content = @Content(mediaType = MediaType.MULTIPART_FORM_DATA_VALUE)
+            )
+    )
+    AvatarResponse uploadAvatar(Long id, @Parameter(description = "Файл изображения (фото)", content = @Content(mediaType = "application/octet-stream")) MultipartFile file);
+}

@@ -1,0 +1,63 @@
+package com.dimidev.marketplace.controller.api;
+
+import com.dimidev.marketplace.dto.ad.AdCreateUpdateDto;
+import com.dimidev.marketplace.dto.ad.AdDto;
+import com.dimidev.marketplace.model.Condition;
+import com.dimidev.marketplace.model.Status;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.parameters.RequestBody;
+import io.swagger.v3.oas.annotations.tags.Tag;
+
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.Min;
+import org.springframework.http.MediaType;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.math.BigDecimal;
+import java.util.List;
+
+@Tag(name = "Ads", description = "Управление объявлениями")
+public interface AdApi {
+
+    @Operation(
+            summary = "Создать объявление",
+            requestBody = @RequestBody(
+                    content = @Content(mediaType = MediaType.MULTIPART_FORM_DATA_VALUE)
+            )
+    )
+    AdDto create(@Valid AdCreateUpdateDto dto,
+                 List<MultipartFile> images);
+
+    @Operation(
+            summary = "Обновить объявление по id",
+            requestBody = @RequestBody(
+                    content = @Content(mediaType = MediaType.MULTIPART_FORM_DATA_VALUE)
+            )
+    )
+    AdDto update(@Min(1) Long id,
+                 @Valid AdCreateUpdateDto dto,
+                 List<Long> deleteImageIds,
+                 List<MultipartFile> images);
+
+    @Operation(summary = "Получить объявление по id")
+    AdDto getById(@Min(1) Long id);
+
+    @Operation(summary = "Получить все объявления")
+    List<AdDto> getAll(List<Long> categoryIds,
+                       BigDecimal priceFrom,
+                       BigDecimal priceTo,
+                       Condition condition,
+                       String query);
+
+    @Operation(summary = "Получить все объявления пользователя по id пользователя")
+    List<AdDto> getAllByUserId(@Min(1) Long id,
+                               List<Long> categoryIds,
+                               BigDecimal priceFrom,
+                               BigDecimal priceTo,
+                               Condition condition,
+                               List<Status> statuses);
+
+    @Operation(summary = "Удалить объявление по id")
+    void deleteById(@Min(1) Long id);
+}
