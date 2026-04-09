@@ -1,0 +1,56 @@
+spring:
+  application:
+    name: marketplace
+
+  security:
+    oauth2:
+      client:
+        registration:
+          keycloak:
+            provider: keycloak
+            client-id: marketplace-app
+            client-secret: 6J0fNnHPzvBoHZ4rKgsKHN3DPId7HyNE # по идее не нужно указывать
+            client-name: marketplace
+            authorization-grant-type: authorization_code
+            scope: openid, profile, email
+      resourceserver:
+        jwt:
+          issuer-uri: http://localhost:8180/realms/marketplace
+
+  datasource:
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
+
+  servlet:
+    multipart:
+      max-file-size: 25MB
+      max-request-size: 40MB
+
+server:
+  port: 8080
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+
+minio:
+  bucket: ${MINIO_BUCKET}
+  internalUrl: ${MINIO_INTERNAL_URL:${MINIO_URL}}
+  publicUrl: ${MINIO_PUBLIC_URL:${MINIO_URL}}
+  region: ${MINIO_REGION:us-east-1}
+  accessKey: ${MINIO_ACCESS_KEY}
+  secretKey: ${MINIO_SECRET_KEY}
+
+app:
+  jwt:
+    secret: sO?w^X9^1|A-KC?I.<gr2#S6&$:q9P^/0D$C%JbUTp&
+    expiration: 86400000   # 24 часа в миллисекундах
