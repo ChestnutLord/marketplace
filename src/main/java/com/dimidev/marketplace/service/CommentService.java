@@ -1,0 +1,86 @@
+package com.dimidev.marketplace.service;
+
+import com.dimidev.marketplace.dto.comment.CommentCreateUpdateDto;
+import com.dimidev.marketplace.dto.comment.CommentDto;
+import com.dimidev.marketplace.exception.ApiException;
+import com.dimidev.marketplace.exception.NotFoundException;
+import com.dimidev.marketplace.mapper.CommentMapper;
+import com.dimidev.marketplace.model.Ad;
+import com.dimidev.marketplace.model.Comment;
+import com.dimidev.marketplace.repository.CommentRepository;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+
+@Service
+@RequiredArgsConstructor
+@Slf4j
+public class CommentService {
+
+    private final CommentRepository commentRepository;
+    private final CommentMapper commentMapper;
+    private final AdService adService;
+    private final CurrentUserService currentUserService;
+    private final ResourceOwnershipService resourceOwnershipService;
+
+    @Transactional
+    public CommentDto create(Long adId, CommentCreateUpdateDto dto) {
+        Ad ad = adService.getEntityById(adId);
+        Comment parent = null;
+        Long parentId = dto.parentId();
+        if (parentId != null) {
+            parent = commentRepository.findByIdAndAdId(parentId, adId)
+                    .orElseThrow(() -> new NotFoundException(
+                            "Комментарий с id= " + parentId + " не найден в объявлении с id= " + adId));
+            if (parent.getParent() != null) {
+                throw new ApiException(HttpStatus.BAD_REQUEST,
+                        "Ответ возможен только на корневой комментарий");
+            }
+        }
+        Comment comment = commentMapper.toModel(dto);
+        comment.setAd(ad);
+        comment.setAuthor(currentUserService.getRequiredUser());
+        comment.setText(dto.text().trim());
+        comment.setParent(parent);
+        Comment saved = commentRepository.save(comment);
+        log.info("comment created: commentId={} adId={} parentId={}", saved.getId(), adId, parentId);
+        return commentMapper.toDto(saved);
+    }
+
+    public List<CommentDto> getByAdId(Long adId) {
+        adService.getEntityById(adId);
+        return commentRepository.findByAdIdOrderByCreatedAtDesc(adId).stream()
+                .map(commentMapper::toDto)
+                .toList();
+    }
+
+    @Transactional
+    public CommentDto update(Long adId, Long id, CommentCreateUpdateDto dto) {
+        if (dto.parentId() != null) {
+            throw new ApiException(HttpStatus.BAD_REQUEST,
+                    "При обновлении передавайте только поле text");
+        }
+        Comment comment = commentRepository.findByIdAndAdId(id, adId)
+                .orElseThrow(() -> new NotFoundException(
+                        "Комментарий с id= " + id + " не найден в объявлении с id= " + adId));
+        resourceOwnershipService.requireOwnerOfComment(comment);
+        comment.setText(dto.text().trim());
+        Comment saved = commentRepository.save(comment);
+        log.info("comment updated: commentId={} adId={}", id, adId);
+        return commentMapper.toDto(saved);
+    }
+
+    @Transactional
+    public void deleteById(Long adId, Long id) {
+        Comment comment = commentRepository.findByIdAndAdId(id, adId)
+                .orElseThrow(() -> new NotFoundException(
+                        "Комментарий с id= " + id + " не найден в объявлении с id= " + adId));
+        resourceOwnershipService.requireOwnerOfComment(comment);
+        commentRepository.deleteById(id);
+        log.info("comment deleted: commentId={} adId={}", id, adId);
+    }
+}
