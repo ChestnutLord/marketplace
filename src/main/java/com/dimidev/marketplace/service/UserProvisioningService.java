@@ -1,5 +1,6 @@
 package com.dimidev.marketplace.service;
 
+import com.dimidev.marketplace.exception.ConflictException;
 import com.dimidev.marketplace.model.Role;
 import com.dimidev.marketplace.model.User;
 import com.dimidev.marketplace.repository.UserRepository;
@@ -35,12 +36,13 @@ public class UserProvisioningService {
     @Transactional
     public User provisionUser(Jwt jwt) {
         String sub = requireSubject(jwt);
-        return userRepository.findByKeycloakSub(sub)
+        return userRepository.findByKeycloakSub(sub) // todo Кэш?
                 .orElseGet(() -> createNewUser(sub, jwt));
     }
 
     private User createNewUser(String sub, Jwt jwt) {
         ProfileSnapshot snap = ProfileSnapshot.fromJwt(jwt);
+        assertNewUserUnique(sub, snap);
         User user = new User();
         user.setKeycloakSub(sub);
         user.setFirstName(snap.firstName());
@@ -57,6 +59,15 @@ public class UserProvisioningService {
             log.debug("provisioning concurrent create: sub={} message={}", sub, ex.getMessage());
             return userRepository.findByKeycloakSub(sub)
                     .orElseThrow(() -> ex);
+        }
+    }
+
+    private void assertNewUserUnique(String sub, ProfileSnapshot snap) {
+        if (userRepository.existsByEmail(snap.email())) {
+            throw new ConflictException("Пользователь с таким email уже существует");
+        }
+        if (StringUtils.hasText(snap.phone()) && userRepository.existsByPhone(snap.phone())) {
+            throw new ConflictException("Пользователь с таким номером телефона уже существует");
         }
     }
 

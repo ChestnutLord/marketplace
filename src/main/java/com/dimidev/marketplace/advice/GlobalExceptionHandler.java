@@ -1,6 +1,7 @@
 package com.dimidev.marketplace.advice;
 
 import com.dimidev.marketplace.exception.ApiException;
+import com.dimidev.marketplace.exception.ConflictException;
 import com.dimidev.marketplace.exception.ErrorResponse;
 import com.dimidev.marketplace.exception.ImageDeleteException;
 import com.dimidev.marketplace.exception.ImageUploadException;
@@ -20,6 +21,12 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(NotFoundException.class)
     public ResponseEntity<ErrorResponse> handleNotFound(NotFoundException ex) {
         log.warn("exception not found: reason={}", ex.getReason(), ex);
+        return buildApiErrorResponse(ex);
+    }
+
+    @ExceptionHandler(ConflictException.class)
+    public ResponseEntity<ErrorResponse> handleConflict(ConflictException ex) {
+        log.warn("exception conflict: reason={}", ex.getReason(), ex);
         return buildApiErrorResponse(ex);
     }
 
