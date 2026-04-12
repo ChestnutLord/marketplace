@@ -1,0 +1,73 @@
+package com.dimidev.marketplace.util;
+
+import com.dimidev.marketplace.model.Ad;
+import com.dimidev.marketplace.model.Category;
+import com.dimidev.marketplace.model.Comment;
+import com.dimidev.marketplace.model.Condition;
+import com.dimidev.marketplace.model.Image;
+import com.dimidev.marketplace.model.Role;
+import com.dimidev.marketplace.model.Status;
+import com.dimidev.marketplace.model.User;
+
+import java.math.BigDecimal;
+
+public final class DataUtils {
+
+    private DataUtils() {
+    }
+
+    public static User newUser(String email, String keycloakSub) {
+        User user = new User();
+        user.setKeycloakSub(keycloakSub);
+        user.setEmail(email);
+        user.setRole(Role.USER);
+        return user;
+    }
+
+    public static Category newRootCategory(String name) {
+        Category category = new Category();
+        category.setName(name);
+        return category;
+    }
+
+    public static Category newChildCategory(String name, Category parent) {
+        Category category = new Category();
+        category.setName(name);
+        category.setParent(parent);
+        return category;
+    }
+
+    public static Ad newAd(User author, Category category, String title, String description, BigDecimal price,
+                           Condition condition, Status status) {
+        Ad ad = new Ad();
+        ad.setAuthor(author);
+        ad.setCategory(category);
+        ad.setTitle(title);
+        ad.setDescription(description);
+        ad.setPrice(price);
+        ad.setCondition(condition);
+        ad.setStatus(status);
+        return ad;
+    }
+
+    public static Image newImage(Ad ad, String fileName, int position) {
+        Image image = new Image();
+        image.setAd(ad);
+        image.setFileName(fileName);
+        image.setPosition(position);
+        return image;
+    }
+
+    public static Comment newComment(Ad ad, User author, String text) {
+        return newComment(ad, author, null, text);
+    }
+
+    public static Comment newComment(Ad ad, User author, Comment parent, String text) {
+        Comment comment = new Comment();
+        comment.setAd(ad);
+        comment.setAuthor(author);
+        comment.setParent(parent);
+        comment.setText(text);
+        return comment;
+    }
+}

@@ -1,7 +1,6 @@
 package com.dimidev.marketplace.repository;
 
 import com.dimidev.marketplace.model.Ad;
-import com.dimidev.marketplace.model.Condition;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
@@ -15,21 +14,21 @@ import java.util.List;
 public interface AdRepository extends JpaRepository<Ad, Long>, JpaSpecificationExecutor<Ad> {
 
     @Query(value = """
-            SELECT *
-            FROM ads
-            WHERE status = 'ACTIVE'
-              AND (CAST(:categoryIds AS bigint[]) IS NULL OR category_id = ANY(CAST(:categoryIds AS bigint[])))
-              AND (CAST(:priceFrom AS numeric) IS NULL OR price >= :priceFrom)
-              AND (CAST(:priceTo AS numeric) IS NULL OR price <= :priceTo)
-              AND (CAST(:condition AS text) IS NULL OR condition = CAST(:condition AS text))
-              AND (CAST(:query AS text) IS NULL OR search_vector @@ plainto_tsquery('russian', :query))
-            ORDER BY created_at DESC
+            SELECT ads.*
+            FROM ads AS ads
+            WHERE ads.status = 'ACTIVE'
+              AND (CAST(:categoryIds AS bigint[]) IS NULL OR ads.category_id = ANY(CAST(:categoryIds AS bigint[])))
+              AND (CAST(:priceFrom AS numeric) IS NULL OR ads.price >= :priceFrom)
+              AND (CAST(:priceTo AS numeric) IS NULL OR ads.price <= :priceTo)
+              AND (:itemCondition IS NULL OR ads.condition = :itemCondition)
+              AND (CAST(:query AS text) IS NULL OR ads.search_vector @@ plainto_tsquery('russian', :query))
+            ORDER BY ads.created_at DESC
             """,
             nativeQuery = true)
     List<Ad> searchWithFts(@Param("categoryIds") List<Long> categoryIds,
                            @Param("priceFrom") BigDecimal priceFrom,
                            @Param("priceTo") BigDecimal priceTo,
-                           @Param("condition") Condition condition,
+                           @Param("itemCondition") String itemCondition,
                            @Param("query") String query);
 
     List<Ad> findAllByAuthorId(Long id);

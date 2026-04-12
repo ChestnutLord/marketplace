@@ -13,7 +13,9 @@ import com.dimidev.marketplace.repository.AdRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.jpa.domain.Specification;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
@@ -110,7 +112,7 @@ public class AdService {
                     (categoryIds == null || categoryIds.isEmpty()) ? null : categoryIds,
                     priceFrom,
                     priceTo,
-                    condition,
+                    condition != null ? condition.name() : null,
                     query
             );
             return adMapper.toListDto(ads).stream()
@@ -169,7 +171,9 @@ public class AdService {
         log.info("ad bulk deleted: authorId={} count={}", id, ads.size());
     }
 
-    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT) // ToDo сейча откат удаления ad не откатит удаление юзера
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    @Async
     public void onUserDelete(UserDeletedEvent event) {
         deleteAllByAuthorId(event.userId());
     }
