@@ -15,6 +15,4 @@ public interface CommentRepository extends JpaRepository<Comment, Long> {
     Optional<Comment> findByIdAndAdId(Long id, Long adId);
 
     boolean existsByIdAndAuthor_KeycloakSub(Long id, String keycloakSub);
-
-    boolean existsByIdAndAdId(Long id, Long adId);
 }
