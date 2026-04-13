@@ -21,6 +21,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -53,10 +54,10 @@ class CommentServiceTest {
     @DisplayName("create saves root comment with author and trims text")
     void givenRootCommentRequest_whenCreate_thenSavesWithAuthorAndTrimsText() {
         //given
-        Ad ad = DataUtils.newAd(null, null, "t", "d", java.math.BigDecimal.ONE, Condition.NEW, Status.ACTIVE);
+        Ad ad = DataUtils.newAd(null, null, "t", "d", BigDecimal.ONE, Condition.NEW, Status.ACTIVE);
         ad.setId(10L);
         given(adService.getEntityById(10L)).willReturn(ad);
-        User author = DataUtils.newUser("author@example.com", "sub-author");
+        User author = DataUtils.getJohnDoeTransient();
         author.setId(5L);
         given(currentUserService.getRequiredUser()).willReturn(author);
         Comment model = DataUtils.newComment(ad, author, "raw");
@@ -64,8 +65,7 @@ class CommentServiceTest {
         Comment saved = DataUtils.newComment(ad, author, "saved");
         saved.setId(100L);
         given(commentRepository.save(model)).willReturn(saved);
-        given(commentMapper.toDto(saved)).willReturn(
-                new CommentDto(100L, 10L, 5L, null, "hi", LocalDateTime.now()));
+        given(commentMapper.toDto(saved)).willReturn(new CommentDto(100L, 10L, 5L, null, "hi", LocalDateTime.now()));
 
         //when
         CommentDto dto = commentService.create(10L, new CommentCreateUpdateDto(null, "  text  "));
@@ -83,7 +83,7 @@ class CommentServiceTest {
     void givenParentCommentMissingFromAd_whenCreateReply_thenThrowsNotFound() {
         //given
         given(adService.getEntityById(1L)).willReturn(
-                DataUtils.newAd(null, null, "t", "d", java.math.BigDecimal.ONE, Condition.NEW, Status.ACTIVE));
+                DataUtils.newAd(null, null, "t", "d", BigDecimal.ONE, Condition.NEW, Status.ACTIVE));
         given(commentRepository.findByIdAndAdId(2L, 1L)).willReturn(Optional.empty());
 
         //when
@@ -96,10 +96,10 @@ class CommentServiceTest {
     @DisplayName("create throws BAD_REQUEST when reply parent is not a root comment")
     void givenNonRootParentComment_whenCreateReply_thenThrowsBadRequest() {
         //given
-        Ad ad = DataUtils.newAd(null, null, "t", "d", java.math.BigDecimal.ONE, Condition.NEW, Status.ACTIVE);
+        Ad ad = DataUtils.newAd(null, null, "t", "d", BigDecimal.ONE, Condition.NEW, Status.ACTIVE);
         given(adService.getEntityById(1L)).willReturn(ad);
-        Comment parentRoot = DataUtils.newComment(ad, DataUtils.newUser("a@b.com", "sub-a"), "root");
-        Comment parent = DataUtils.newComment(ad, DataUtils.newUser("b@c.com", "sub-b"), parentRoot, "child");
+        Comment parentRoot = DataUtils.newComment(ad, DataUtils.getJohnDoeTransient(), "root");
+        Comment parent = DataUtils.newComment(ad, DataUtils.getJaneRoeTransient(), parentRoot, "child");
         given(commentRepository.findByIdAndAdId(2L, 1L)).willReturn(Optional.of(parent));
 
         //when
@@ -114,12 +114,11 @@ class CommentServiceTest {
     @DisplayName("getByAdId returns comments mapped for the ad")
     void givenCommentsForAd_whenGetByAdId_thenReturnsMappedList() {
         //given
-        Ad ad = DataUtils.newAd(null, null, "t", "d", java.math.BigDecimal.ONE, Condition.NEW, Status.ACTIVE);
+        Ad ad = DataUtils.newAd(null, null, "t", "d", BigDecimal.ONE, Condition.NEW, Status.ACTIVE);
         given(adService.getEntityById(3L)).willReturn(ad);
-        Comment c = DataUtils.newComment(ad, DataUtils.newUser("u@e.com", "sub-u"), "t");
+        Comment c = DataUtils.newComment(ad, DataUtils.getJohnDoeTransient(), "t");
         given(commentRepository.findByAdIdOrderByCreatedAtDesc(3L)).willReturn(List.of(c));
-        given(commentMapper.toDto(c)).willReturn(
-                new CommentDto(1L, 3L, 9L, null, "t", LocalDateTime.now()));
+        given(commentMapper.toDto(c)).willReturn(new CommentDto(1L, 3L, 9L, null, "t", LocalDateTime.now()));
 
         //when
         List<CommentDto> list = commentService.getByAdId(3L);
@@ -145,14 +144,13 @@ class CommentServiceTest {
     void givenExistingComment_whenUpdate_thenTrimsTextAndChecksOwnership() {
         //given
         Comment comment = DataUtils.newComment(
-                DataUtils.newAd(null, null, "t", "d", java.math.BigDecimal.ONE, Condition.NEW, Status.ACTIVE),
-                DataUtils.newUser("x@y.com", "sub-x"), "old");
+                DataUtils.newAd(null, null, "t", "d", BigDecimal.ONE, Condition.NEW, Status.ACTIVE),
+                DataUtils.getJaneRoeTransient(), "old");
         given(commentRepository.findByIdAndAdId(7L, 3L)).willReturn(Optional.of(comment));
         willDoNothing().given(resourceOwnershipService).requireOwnerOfComment(comment);
         Comment saved = DataUtils.newComment(comment.getAd(), comment.getAuthor(), "new");
         given(commentRepository.save(comment)).willReturn(saved);
-        given(commentMapper.toDto(saved)).willReturn(
-                new CommentDto(7L, 3L, 1L, null, "new", LocalDateTime.now()));
+        given(commentMapper.toDto(saved)).willReturn(new CommentDto(7L, 3L, 1L, null, "new", LocalDateTime.now()));
 
         //when
         CommentDto dto = commentService.update(3L, 7L, new CommentCreateUpdateDto(null, "  new  "));
@@ -167,8 +165,8 @@ class CommentServiceTest {
     void givenExistingComment_whenDeleteById_thenRequiresOwnershipAndDeletes() {
         //given
         Comment comment = DataUtils.newComment(
-                DataUtils.newAd(null, null, "t", "d", java.math.BigDecimal.ONE, Condition.NEW, Status.ACTIVE),
-                DataUtils.newUser("x@y.com", "sub-x"), "to-delete");
+                DataUtils.newAd(null, null, "t", "d", BigDecimal.ONE, Condition.NEW, Status.ACTIVE),
+                DataUtils.getJaneRoeTransient(), "to-delete");
         given(commentRepository.findByIdAndAdId(7L, 3L)).willReturn(Optional.of(comment));
         willDoNothing().given(resourceOwnershipService).requireOwnerOfComment(comment);
 

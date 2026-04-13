@@ -24,6 +24,7 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -124,7 +125,7 @@ class ResourceOwnershipServiceTest {
     @DisplayName("isOwnerOfUser(User, Authentication) respects admin, sub match, null user")
     void givenUserAndVariousAuthentications_whenIsOwnerOfUser_thenMatchesAdminOrSubRules() {
         //given
-        User user = DataUtils.newUser("owner@example.com", "owner-sub");
+        User user = DataUtils.newUser("owner.fixture@test", "owner-sub");
         Authentication admin = new TestingAuthenticationToken("other", null,
                 List.of(new SimpleGrantedAuthority("ROLE_ADMIN")));
         Authentication same = new TestingAuthenticationToken("owner-sub", null, "ROLE_USER");
@@ -160,8 +161,8 @@ class ResourceOwnershipServiceTest {
     @DisplayName("isOwnerOfAd(Ad, Authentication) respects admin, author sub, null ad")
     void givenAdAndVariousAuthentications_whenIsOwnerOfAd_thenMatchesAdminOrAuthorRules() {
         //given
-        User author = DataUtils.newUser("author@example.com", "author");
-        Ad ad = DataUtils.newAd(author, null, "t", "d", java.math.BigDecimal.ONE, Condition.NEW, Status.ACTIVE);
+        User author = DataUtils.newUser("ad.author.fixture@test", "author");
+        Ad ad = DataUtils.newAd(author, null, "t", "d", BigDecimal.ONE, Condition.NEW, Status.ACTIVE);
         Authentication admin = new TestingAuthenticationToken("x", null,
                 List.of(new SimpleGrantedAuthority("ROLE_ADMIN")));
         Authentication authorAuth = new TestingAuthenticationToken("author", null, "ROLE_USER");
@@ -194,10 +195,9 @@ class ResourceOwnershipServiceTest {
     @DisplayName("isOwnerOfComment(Comment, Authentication) respects admin and author sub")
     void givenCommentAndVariousAuthentications_whenIsOwnerOfComment_thenMatchesRules() {
         //given
-        User author = DataUtils.newUser("c-author@example.com", "c-author");
+        User author = DataUtils.newUser("comment.author.fixture@test", "c-author");
         Comment comment = DataUtils.newComment(
-                DataUtils.newAd(null, null, "t", "d", java.math.BigDecimal.ONE, Condition.NEW, Status.ACTIVE),
-                author, "txt");
+                DataUtils.newAd(null, null, "t", "d", BigDecimal.ONE, Condition.NEW, Status.ACTIVE), author, "txt");
         Authentication admin = new TestingAuthenticationToken("x", null,
                 List.of(new SimpleGrantedAuthority("ROLE_ADMIN")));
         Authentication ok = new TestingAuthenticationToken("c-author", null, "ROLE_USER");
@@ -227,8 +227,8 @@ class ResourceOwnershipServiceTest {
     @DisplayName("requireOwnerOfAd throws FORBIDDEN when current sub is not ad author")
     void givenAdAndNonOwnerAuth_whenRequireOwnerOfAd_thenThrowsForbidden() {
         //given
-        User author = DataUtils.newUser("a@example.com", "a");
-        Ad ad = DataUtils.newAd(author, null, "t", "d", java.math.BigDecimal.ONE, Condition.NEW, Status.ACTIVE);
+        User author = DataUtils.newUser("dave.fixture@test", "a");
+        Ad ad = DataUtils.newAd(author, null, "t", "d", BigDecimal.ONE, Condition.NEW, Status.ACTIVE);
         SecurityContextHolder.getContext().setAuthentication(
                 new TestingAuthenticationToken("b", null, "ROLE_USER"));
 
@@ -244,8 +244,8 @@ class ResourceOwnershipServiceTest {
     @DisplayName("requireOwnerOfAd does not throw when current sub matches author")
     void givenAdAndOwnerAuth_whenRequireOwnerOfAd_thenDoesNotThrow() {
         //given
-        User author = DataUtils.newUser("a@example.com", "a");
-        Ad ad = DataUtils.newAd(author, null, "t", "d", java.math.BigDecimal.ONE, Condition.NEW, Status.ACTIVE);
+        User author = DataUtils.newUser("dave.fixture@test", "a");
+        Ad ad = DataUtils.newAd(author, null, "t", "d", BigDecimal.ONE, Condition.NEW, Status.ACTIVE);
         SecurityContextHolder.getContext().setAuthentication(
                 new TestingAuthenticationToken("a", null, "ROLE_USER"));
 
@@ -259,10 +259,9 @@ class ResourceOwnershipServiceTest {
     @DisplayName("requireOwnerOfComment throws FORBIDDEN when current user is not comment author")
     void givenCommentAndNonOwnerAuth_whenRequireOwnerOfComment_thenThrowsForbidden() {
         //given
-        User author = DataUtils.newUser("c@example.com", "c");
+        User author = DataUtils.newUser("eve.fixture@test", "c");
         Comment comment = DataUtils.newComment(
-                DataUtils.newAd(null, null, "t", "d", java.math.BigDecimal.ONE, Condition.NEW, Status.ACTIVE),
-                author, "txt");
+                DataUtils.newAd(null, null, "t", "d", BigDecimal.ONE, Condition.NEW, Status.ACTIVE), author, "txt");
         SecurityContextHolder.getContext().setAuthentication(
                 new TestingAuthenticationToken("other", null, "ROLE_USER"));
 
@@ -278,7 +277,7 @@ class ResourceOwnershipServiceTest {
     @DisplayName("requireOwnerOfUser throws FORBIDDEN when not same user and not admin")
     void givenUserAndNonMatchingAuth_whenRequireOwnerOfUser_thenThrowsForbidden() {
         //given
-        User user = DataUtils.newUser("u@example.com", "u");
+        User user = DataUtils.newUser("fred.fixture@test", "u");
         SecurityContextHolder.getContext().setAuthentication(
                 new TestingAuthenticationToken("x", null, "ROLE_USER"));
 
@@ -294,7 +293,7 @@ class ResourceOwnershipServiceTest {
     @DisplayName("requireOwnerOfUser succeeds for ROLE_ADMIN")
     void givenUserAndAdminAuth_whenRequireOwnerOfUser_thenDoesNotThrow() {
         //given
-        User user = DataUtils.newUser("u@example.com", "u");
+        User user = DataUtils.newUser("fred.fixture@test", "u");
         SecurityContextHolder.getContext().setAuthentication(
                 new TestingAuthenticationToken("admin", null,
                         List.of(new SimpleGrantedAuthority("ROLE_ADMIN"))));

@@ -12,10 +12,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 
 import java.math.BigDecimal;
 
+import static com.dimidev.marketplace.util.DataUtils.getJaneRoeTransient;
+import static com.dimidev.marketplace.util.DataUtils.getJohnDoeTransient;
 import static com.dimidev.marketplace.util.DataUtils.newAd;
 import static com.dimidev.marketplace.util.DataUtils.newComment;
 import static com.dimidev.marketplace.util.DataUtils.newRootCategory;
-import static com.dimidev.marketplace.util.DataUtils.newUser;
 import static org.assertj.core.api.Assertions.assertThat;
 
 class CommentRepositoryTest extends AbstractRepositoryIntegrationTest {
@@ -36,15 +37,15 @@ class CommentRepositoryTest extends AbstractRepositoryIntegrationTest {
     @DisplayName("findByAdIdOrderByCreatedAtDesc returns newest comments first")
     void givenCommentsOnAd_whenFindByAdIdOrderByCreatedAtDesc_thenNewestFirst() throws Exception {
         //given
-        User author = userRepository.save(newUser("commenter@example.com", "kc-commenter"));
-        Category cat = categoryRepository.save(newRootCategory("Forum"));
+        User user = userRepository.save(getJohnDoeTransient());
+        Category category = categoryRepository.save(newRootCategory("Forum"));
         Ad ad = adRepository.save(
-                newAd(author, cat, "Item", "описание", BigDecimal.TEN, Condition.NEW, Status.ACTIVE));
-        commentRepository.save(newComment(ad, author, "first"));
+                newAd(user, category, "Item", "описание", BigDecimal.TEN, Condition.NEW, Status.ACTIVE));
+        commentRepository.save(newComment(ad, user, "first"));
         Thread.sleep(20);
-        commentRepository.save(newComment(ad, author, "second"));
+        commentRepository.save(newComment(ad, user, "second"));
         Thread.sleep(20);
-        Comment third = commentRepository.save(newComment(ad, author, "third"));
+        Comment third = commentRepository.save(newComment(ad, user, "third"));
 
         //when
         var list = commentRepository.findByAdIdOrderByCreatedAtDesc(ad.getId());
@@ -59,11 +60,11 @@ class CommentRepositoryTest extends AbstractRepositoryIntegrationTest {
     @DisplayName("findByIdAndAdId returns comment when ids match")
     void givenComment_whenFindByIdAndAdId_thenFound() {
         //given
-        User author = userRepository.save(newUser("find@example.com", "kc-find-c"));
-        Category cat = categoryRepository.save(newRootCategory("Board"));
+        User user = userRepository.save(getJaneRoeTransient());
+        Category category = categoryRepository.save(newRootCategory("Board"));
         Ad ad = adRepository.save(
-                newAd(author, cat, "Sale", "описание", BigDecimal.ONE, Condition.USED, Status.ACTIVE));
-        Comment saved = commentRepository.save(newComment(ad, author, "hello"));
+                newAd(user, category, "Sale", "описание", BigDecimal.ONE, Condition.USED, Status.ACTIVE));
+        Comment saved = commentRepository.save(newComment(ad, user, "hello"));
 
         //when
         var found = commentRepository.findByIdAndAdId(saved.getId(), ad.getId());
@@ -77,11 +78,11 @@ class CommentRepositoryTest extends AbstractRepositoryIntegrationTest {
     @DisplayName("findByIdAndAdId returns empty when ad id does not match")
     void givenComment_whenFindByIdAndAdIdWrongAd_thenEmpty() {
         //given
-        User author = userRepository.save(newUser("wrongad@example.com", "kc-wrongad"));
-        Category cat = categoryRepository.save(newRootCategory("WrongAd"));
+        User user = userRepository.save(getJohnDoeTransient());
+        Category category = categoryRepository.save(newRootCategory("WrongAd"));
         Ad ad = adRepository.save(
-                newAd(author, cat, "Ad", "описание", BigDecimal.ONE, Condition.USED, Status.ACTIVE));
-        Comment saved = commentRepository.save(newComment(ad, author, "c"));
+                newAd(user, category, "Ad", "описание", BigDecimal.ONE, Condition.USED, Status.ACTIVE));
+        Comment saved = commentRepository.save(newComment(ad, user, "c"));
 
         //when
         var found = commentRepository.findByIdAndAdId(saved.getId(), ad.getId() + 999L);
@@ -94,14 +95,14 @@ class CommentRepositoryTest extends AbstractRepositoryIntegrationTest {
     @DisplayName("existsByIdAndAuthor_KeycloakSub is true for matching author")
     void givenComment_whenExistsByIdAndAuthorKeycloakSub_thenTrue() {
         //given
-        User author = userRepository.save(newUser("auth@example.com", "kc-auth-comment"));
-        Category cat = categoryRepository.save(newRootCategory("Market"));
+        User user = userRepository.save(getJaneRoeTransient());
+        Category category = categoryRepository.save(newRootCategory("Market"));
         Ad ad = adRepository.save(
-                newAd(author, cat, "Thing", "описание", BigDecimal.TEN, Condition.NEW, Status.ACTIVE));
-        Comment c = commentRepository.save(newComment(ad, author, "text"));
+                newAd(user, category, "Thing", "описание", BigDecimal.TEN, Condition.NEW, Status.ACTIVE));
+        Comment c = commentRepository.save(newComment(ad, user, "text"));
 
         //when
-        boolean exists = commentRepository.existsByIdAndAuthor_KeycloakSub(c.getId(), "kc-auth-comment");
+        boolean exists = commentRepository.existsByIdAndAuthor_KeycloakSub(c.getId(), user.getKeycloakSub());
 
         //then
         assertThat(exists).isTrue();
@@ -111,11 +112,10 @@ class CommentRepositoryTest extends AbstractRepositoryIntegrationTest {
     @DisplayName("existsByIdAndAuthor_KeycloakSub is false when subject does not match")
     void givenComment_whenExistsByIdAndWrongKeycloakSub_thenFalse() {
         //given
-        User author = userRepository.save(newUser("u1@example.com", "kc-u1"));
-        Category cat = categoryRepository.save(newRootCategory("Z"));
-        Ad ad = adRepository.save(
-                newAd(author, cat, "Z", "описание", BigDecimal.ONE, Condition.NEW, Status.ACTIVE));
-        Comment c = commentRepository.save(newComment(ad, author, "c"));
+        User user = userRepository.save(getJohnDoeTransient());
+        Category category = categoryRepository.save(newRootCategory("Z"));
+        Ad ad = adRepository.save(newAd(user, category, "Z", "описание", BigDecimal.ONE, Condition.NEW, Status.ACTIVE));
+        Comment c = commentRepository.save(newComment(ad, user, "c"));
 
         //when
         boolean exists = commentRepository.existsByIdAndAuthor_KeycloakSub(c.getId(), "kc-other");
@@ -128,11 +128,11 @@ class CommentRepositoryTest extends AbstractRepositoryIntegrationTest {
     @DisplayName("Delete removes comment from database")
     void givenSavedComment_whenDeleteById_thenCommentIsRemoved() {
         //given
-        User author = userRepository.save(newUser("del-c@example.com", "kc-del-comment"));
-        Category cat = categoryRepository.save(newRootCategory("DelBoard"));
+        User user = userRepository.save(getJaneRoeTransient());
+        Category category = categoryRepository.save(newRootCategory("DelBoard"));
         Ad ad = adRepository.save(
-                newAd(author, cat, "Item", "описание", BigDecimal.TEN, Condition.NEW, Status.ACTIVE));
-        Comment saved = commentRepository.save(newComment(ad, author, "to remove"));
+                newAd(user, category, "Item", "описание", BigDecimal.TEN, Condition.NEW, Status.ACTIVE));
+        Comment saved = commentRepository.save(newComment(ad, user, "to remove"));
 
         //when
         commentRepository.deleteById(saved.getId());

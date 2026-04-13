@@ -51,7 +51,7 @@ class UserServiceTest {
     @DisplayName("update throws DuplicateResourceException when email is taken by another user")
     void givenEmailTakenByAnotherUser_whenUpdate_thenThrowsDuplicateResource() {
         //given
-        User user = DataUtils.newUser("u1@example.com", "sub-1");
+        User user = DataUtils.getJohnDoeTransient();
         user.setId(1L);
         given(userRepository.findById(1L)).willReturn(Optional.of(user));
         given(userRepository.existsByEmailAndIdNot("a@b.com", 1L)).willReturn(true);
@@ -67,7 +67,7 @@ class UserServiceTest {
     @DisplayName("update throws DuplicateResourceException when phone is taken by another user")
     void givenPhoneTakenByAnotherUser_whenUpdate_thenThrowsDuplicateResource() {
         //given
-        User user = DataUtils.newUser("u2@example.com", "sub-2");
+        User user = DataUtils.getJaneRoeTransient();
         user.setId(1L);
         given(userRepository.findById(1L)).willReturn(Optional.of(user));
         given(userRepository.existsByEmailAndIdNot("a@b.com", 1L)).willReturn(false);
@@ -84,17 +84,16 @@ class UserServiceTest {
     @DisplayName("update persists fields and returns enriched DTO")
     void givenNoConflictingEmailOrPhone_whenUpdate_thenPersistsAndReturnsEnrichedDto() {
         //given
-        User user = DataUtils.newUser("u3@example.com", "sub-3");
+        User user = DataUtils.getJohnDoeTransient();
         user.setId(2L);
         given(userRepository.findById(2L)).willReturn(Optional.of(user));
         given(userRepository.existsByEmailAndIdNot(any(), any())).willReturn(false);
         given(userRepository.existsByPhoneAndIdNot(any(), any())).willReturn(false);
-        User saved = DataUtils.newUser("saved@example.com", "sub-saved");
+        User saved = DataUtils.getJohnDoeTransient();
         saved.setId(2L);
         given(userRepository.save(user)).willReturn(saved);
-        given(userMapper.toDto(saved)).willReturn(new UserDto(
-                2L, "F", "L", null, null, "e@e.com", "+7(999)111-22-33",
-                Role.USER.name(), LocalDateTime.now()));
+        given(userMapper.toDto(saved)).willReturn(new UserDto(2L, "F", "L", null, null, "e@e.com",
+                "+7(999)111-22-33", Role.USER.name(), LocalDateTime.now()));
 
         //when
         UserDto dto = userService.update(2L,
@@ -120,12 +119,11 @@ class UserServiceTest {
     @DisplayName("getById enriches avatarUrl from storage public URL")
     void givenUserWithAvatarFile_whenGetById_thenEnrichesAvatarUrl() {
         //given
-        User user = DataUtils.newUser("av@example.com", "sub-av");
+        User user = DataUtils.getJohnDoeTransient();
         user.setAvatarFileName("av.jpg");
         given(userRepository.findById(1L)).willReturn(Optional.of(user));
         given(userMapper.toDto(user)).willReturn(new UserDto(
-                1L, "a", "b", "av.jpg", null, "e@e.com", "+7(999)111-22-33",
-                Role.USER.name(), LocalDateTime.now()));
+                1L, "a", "b", "av.jpg", null, "e@e.com", "+7(999)111-22-33", Role.USER.name(), LocalDateTime.now()));
         given(storageService.getPublicUrl("av.jpg")).willReturn("http://u/b/av.jpg");
 
         //when
@@ -139,11 +137,10 @@ class UserServiceTest {
     @DisplayName("getAll maps all users to DTOs")
     void givenUsersInRepository_whenGetAll_thenMapsAllToDtos() {
         //given
-        User u = DataUtils.newUser("list@example.com", "sub-list");
+        User u = DataUtils.getJohnDoeTransient();
         given(userRepository.findAll()).willReturn(List.of(u));
-        given(userMapper.toListDto(List.of(u))).willReturn(List.of(new UserDto(
-                1L, "a", "b", null, null, "e@e.com", "+7(999)111-22-33",
-                Role.USER.name(), LocalDateTime.now())));
+        given(userMapper.toListDto(List.of(u))).willReturn(List.of(new UserDto(1L, "a", "b", null, null, "e@e.com",
+                "+7(999)111-22-33", Role.USER.name(), LocalDateTime.now())));
 
         //when
         List<UserDto> all = userService.getAll();
@@ -156,7 +153,7 @@ class UserServiceTest {
     @DisplayName("deleteById removes avatar from storage, publishes event, deletes user")
     void givenUserWithAvatar_whenDeleteById_thenRemovesFromStoragePublishesEventDeletesUser() {
         //given
-        User user = DataUtils.newUser("del1@example.com", "sub-del1");
+        User user = DataUtils.getJohnDoeTransient();
         user.setId(3L);
         user.setAvatarFileName("old.jpg");
         given(userRepository.findById(3L)).willReturn(Optional.of(user));
@@ -176,7 +173,7 @@ class UserServiceTest {
     @DisplayName("deleteById skips storage when user has no avatar file")
     void givenUserWithoutAvatar_whenDeleteById_thenSkipsStorageRemoval() {
         //given
-        User user = DataUtils.newUser("del2@example.com", "sub-del2");
+        User user = DataUtils.getJohnDoeTransient();
         user.setId(3L);
         given(userRepository.findById(3L)).willReturn(Optional.of(user));
 
@@ -193,7 +190,7 @@ class UserServiceTest {
     @DisplayName("uploadAvatar replaces previous file, uploads new, returns public URL")
     void givenUserWithPreviousAvatar_whenUploadAvatar_thenReplacesOldUploadsNewReturnsPublicUrl() {
         //given
-        User user = DataUtils.newUser("avatar@example.com", "sub-avatar");
+        User user = DataUtils.getJaneRoeTransient();
         user.setId(4L);
         user.setAvatarFileName("prev.png");
         given(userRepository.findById(4L)).willReturn(Optional.of(user));

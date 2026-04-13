@@ -16,6 +16,16 @@ public final class DataUtils {
     private DataUtils() {
     }
 
+    // Named personas
+
+    public static User getJohnDoeTransient() {
+        return newUser("john.doe@test.market", "kc-john-doe");
+    }
+
+    public static User getJaneRoeTransient() {
+        return newUser("jane.roe@test.market", "kc-jane-roe");
+    }
+
     // User
     public static User newUser(String email, String keycloakSub) {
         User user = new User();
@@ -88,4 +98,5 @@ public final class DataUtils {
         comment.setText(text);
         return comment;
     }
+
 }

@@ -12,10 +12,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 
 import java.math.BigDecimal;
 
+import static com.dimidev.marketplace.util.DataUtils.getJaneRoeTransient;
+import static com.dimidev.marketplace.util.DataUtils.getJohnDoeTransient;
 import static com.dimidev.marketplace.util.DataUtils.newAd;
 import static com.dimidev.marketplace.util.DataUtils.newImage;
 import static com.dimidev.marketplace.util.DataUtils.newRootCategory;
-import static com.dimidev.marketplace.util.DataUtils.newUser;
 import static org.assertj.core.api.Assertions.assertThat;
 
 class AdImageRepositoryTest extends AbstractRepositoryIntegrationTest {
@@ -36,9 +37,9 @@ class AdImageRepositoryTest extends AbstractRepositoryIntegrationTest {
     @DisplayName("Test save image for ad functionality")
     void givenImageLinkedToAd_whenSave_thenImageIsPersisted() {
         //given
-        User author = userRepository.save(newUser("seller@example.com", "kc-seller-img"));
+        User user = userRepository.save(getJohnDoeTransient());
         Category category = categoryRepository.save(newRootCategory("Ads"));
-        Ad ad = adRepository.save(newAd(author, category, "Phone", "описание телефона", BigDecimal.valueOf(100),
+        Ad ad = adRepository.save(newAd(user, category, "Phone", "описание телефона", BigDecimal.valueOf(100),
                 Condition.NEW, Status.ACTIVE));
         Image image = newImage(ad, "photo-1.jpg", 0);
 
@@ -55,10 +56,10 @@ class AdImageRepositoryTest extends AbstractRepositoryIntegrationTest {
     @DisplayName("Delete removes image from database")
     void givenSavedImage_whenDeleteById_thenImageIsRemoved() {
         //given
-        User author = userRepository.save(newUser("img-del@example.com", "kc-img-del"));
+        User user = userRepository.save(getJaneRoeTransient());
         Category category = categoryRepository.save(newRootCategory("ImgDel"));
-        Ad ad = adRepository.save(newAd(author, category, "Listing", "описание", BigDecimal.valueOf(50),
-                Condition.NEW, Status.ACTIVE));
+        Ad ad = adRepository.save(newAd(user, category, "Listing", "описание", BigDecimal.valueOf(50), Condition.NEW,
+                Status.ACTIVE));
         Image saved = adImageRepository.save(newImage(ad, "to-delete.png", 0));
 
         //when

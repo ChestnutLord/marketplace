@@ -158,6 +158,7 @@ public class AdService {
         log.info("ad deleted: adId={}", id);
     }
 
+    // Нужен для чистки object storage.
     @Transactional
     public void deleteAllByAuthorId(Long id) {
         List<Ad> ads = adRepository.findAllByAuthorId(id);
@@ -171,7 +172,7 @@ public class AdService {
         log.info("ad bulk deleted: authorId={} count={}", id, ads.size());
     }
 
-    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT) // ToDo сейча откат удаления ad не откатит удаление юзера
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT) // ToDo сейчас откат удаления ad не откатит удаление юзера
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     @Async
     public void onUserDelete(UserDeletedEvent event) {
@@ -237,6 +238,7 @@ public class AdService {
             return;
         }
         images.forEach(image -> storageService.removeObject(image.getFileName()));
+        log.info("minio objects removed: count={}", images.size());
     }
 
     private List<Image> getAdImages(Ad ad) {

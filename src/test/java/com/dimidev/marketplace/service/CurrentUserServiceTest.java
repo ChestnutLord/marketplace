@@ -4,6 +4,7 @@ import com.dimidev.marketplace.exception.ApiException;
 import com.dimidev.marketplace.model.User;
 import com.dimidev.marketplace.repository.UserRepository;
 import com.dimidev.marketplace.util.DataUtils;
+
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -40,12 +41,11 @@ class CurrentUserServiceTest {
     @DisplayName("getRequiredUser returns user when authenticated and user exists by sub")
     void givenAuthenticatedUserExistsBySub_whenGetRequiredUser_thenReturnsUser() {
         //given
-        User user = DataUtils.newUser("user@example.com", "sub-1");
+        User user = DataUtils.getJohnDoeTransient();
         user.setId(1L);
-        user.setKeycloakSub("sub-1");
-        given(userRepository.findByKeycloakSub("sub-1")).willReturn(Optional.of(user));
+        given(userRepository.findByKeycloakSub(user.getKeycloakSub())).willReturn(Optional.of(user));
         SecurityContextHolder.getContext().setAuthentication(
-                new TestingAuthenticationToken("sub-1", null, "ROLE_USER"));
+                new TestingAuthenticationToken(user.getKeycloakSub(), null, "ROLE_USER"));
 
         //when
         User result = currentUserService.getRequiredUser();

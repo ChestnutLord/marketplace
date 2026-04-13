@@ -70,7 +70,6 @@ class UserProvisioningServiceTest {
         given(userRepository.existsByEmail("user@example.com")).willReturn(false);
         User saved = DataUtils.newUser("user@example.com", "new-sub");
         saved.setId(10L);
-        saved.setRole(Role.USER);
         given(userRepository.save(any(User.class))).willReturn(saved);
 
         //when

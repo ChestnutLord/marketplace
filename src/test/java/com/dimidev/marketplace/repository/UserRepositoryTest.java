@@ -5,7 +5,8 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
-import static com.dimidev.marketplace.util.DataUtils.newUser;
+import static com.dimidev.marketplace.util.DataUtils.getJaneRoeTransient;
+import static com.dimidev.marketplace.util.DataUtils.getJohnDoeTransient;
 import static org.assertj.core.api.Assertions.assertThat;
 
 class UserRepositoryTest extends AbstractRepositoryIntegrationTest {
@@ -17,43 +18,45 @@ class UserRepositoryTest extends AbstractRepositoryIntegrationTest {
     @DisplayName("Test save user functionality")
     void givenUserObject_whenSave_thenUserIsCreated() {
         //given
-        User user = newUser("buyer@example.com", "kc-sub-buyer");
+        User user = getJohnDoeTransient();
 
         //when
         User saved = userRepository.save(user);
 
         //then
         assertThat(saved.getId()).isNotNull();
-        assertThat(saved.getEmail()).isEqualTo("buyer@example.com");
-        assertThat(saved.getKeycloakSub()).isEqualTo("kc-sub-buyer");
+        assertThat(saved.getEmail()).isEqualTo(user.getEmail());
+        assertThat(saved.getKeycloakSub()).isEqualTo(user.getKeycloakSub());
     }
 
     @Test
     @DisplayName("Find user by email returns persisted user")
     void givenSavedUser_whenFindByEmail_thenUserReturned() {
         //given
-        userRepository.save(newUser("find@example.com", "kc-find"));
+        User jane = getJaneRoeTransient();
+        userRepository.save(jane);
 
         //when
-        var found = userRepository.findByEmail("find@example.com");
+        var found = userRepository.findByEmail(jane.getEmail());
 
         //then
         assertThat(found).isPresent();
-        assertThat(found.get().getKeycloakSub()).isEqualTo("kc-find");
+        assertThat(found.get().getKeycloakSub()).isEqualTo(jane.getKeycloakSub());
     }
 
     @Test
     @DisplayName("Find user by Keycloak subject returns persisted user")
     void givenSavedUser_whenFindByKeycloakSub_thenUserReturned() {
         //given
-        userRepository.save(newUser("kc@example.com", "unique-kc-sub-123"));
+        User user = getJohnDoeTransient();
+        userRepository.save(user);
 
         //when
-        var found = userRepository.findByKeycloakSub("unique-kc-sub-123");
+        var found = userRepository.findByKeycloakSub(user.getKeycloakSub());
 
         //then
         assertThat(found).isPresent();
-        assertThat(found.get().getEmail()).isEqualTo("kc@example.com");
+        assertThat(found.get().getEmail()).isEqualTo(user.getEmail());
     }
 
     @Test
@@ -72,10 +75,10 @@ class UserRepositoryTest extends AbstractRepositoryIntegrationTest {
     @DisplayName("existsByIdAndKeycloakSub is true when ids match")
     void givenSavedUser_whenExistsByIdAndKeycloakSub_thenTrue() {
         //given
-        User saved = userRepository.save(newUser("exists@example.com", "kc-exists"));
+        User saved = userRepository.save(getJohnDoeTransient());
 
         //when
-        boolean exists = userRepository.existsByIdAndKeycloakSub(saved.getId(), "kc-exists");
+        boolean exists = userRepository.existsByIdAndKeycloakSub(saved.getId(), saved.getKeycloakSub());
 
         //then
         assertThat(exists).isTrue();
@@ -85,10 +88,10 @@ class UserRepositoryTest extends AbstractRepositoryIntegrationTest {
     @DisplayName("existsByIdAndKeycloakSub is false when keycloak sub differs")
     void givenSavedUser_whenExistsByIdAndWrongKeycloakSub_thenFalse() {
         //given
-        User saved = userRepository.save(newUser("wrong@example.com", "kc-right"));
+        User saved = userRepository.save(getJaneRoeTransient());
 
         //when
-        boolean exists = userRepository.existsByIdAndKeycloakSub(saved.getId(), "kc-wrong") ;
+        boolean exists = userRepository.existsByIdAndKeycloakSub(saved.getId(), "kc-wrong");
 
         //then
         assertThat(exists).isFalse();
@@ -98,10 +101,11 @@ class UserRepositoryTest extends AbstractRepositoryIntegrationTest {
     @DisplayName("existsByEmail is true when a user with that email exists")
     void givenSavedUser_whenExistsByEmail_thenTrue() {
         //given
-        userRepository.save(newUser("exists-email@example.com", "kc-exists-email"));
+        User user = getJohnDoeTransient();
+        userRepository.save(user);
 
         //when
-        boolean exists = userRepository.existsByEmail("exists-email@example.com");
+        boolean exists = userRepository.existsByEmail(user.getEmail());
 
         //then
         assertThat(exists).isTrue();
@@ -123,12 +127,13 @@ class UserRepositoryTest extends AbstractRepositoryIntegrationTest {
     @DisplayName("existsByPhone is true when a user with that phone exists")
     void givenSavedUser_whenExistsByPhone_thenTrue() {
         //given
-        User u = newUser("phone-exists@example.com", "kc-phone-exists");
-        u.setPhone("+7(901)000-00-01");
+        String phone = "+7(901)000-00-01";
+        User u = getJohnDoeTransient();
+        u.setPhone(phone);
         userRepository.save(u);
 
         //when
-        boolean exists = userRepository.existsByPhone("+7(901)000-00-01");
+        boolean exists = userRepository.existsByPhone(phone);
 
         //then
         assertThat(exists).isTrue();
@@ -150,10 +155,10 @@ class UserRepositoryTest extends AbstractRepositoryIntegrationTest {
     @DisplayName("existsByEmailAndIdNot is false when only the same user has the email")
     void givenSavedUser_whenExistsByEmailAndIdNot_sameUser_thenFalse() {
         //given
-        User saved = userRepository.save(newUser("same@example.com", "kc-same-email"));
+        User saved = userRepository.save(getJohnDoeTransient());
 
         //when
-        boolean taken = userRepository.existsByEmailAndIdNot("same@example.com", saved.getId());
+        boolean taken = userRepository.existsByEmailAndIdNot(saved.getEmail(), saved.getId());
 
         //then
         assertThat(taken).isFalse();
@@ -163,11 +168,12 @@ class UserRepositoryTest extends AbstractRepositoryIntegrationTest {
     @DisplayName("existsByEmailAndIdNot is true when another user already has the email")
     void givenTwoUsers_whenExistsByEmailAndIdNot_otherUserEmail_thenTrue() {
         //given
-        userRepository.save(newUser("owner@example.com", "kc-owner"));
-        User other = userRepository.save(newUser("other@example.com", "kc-other"));
+        User john = getJohnDoeTransient();
+        userRepository.save(john);
+        User other = userRepository.save(getJaneRoeTransient());
 
         //when
-        boolean taken = userRepository.existsByEmailAndIdNot("owner@example.com", other.getId());
+        boolean taken = userRepository.existsByEmailAndIdNot(john.getEmail(), other.getId());
 
         //then
         assertThat(taken).isTrue();
@@ -177,12 +183,13 @@ class UserRepositoryTest extends AbstractRepositoryIntegrationTest {
     @DisplayName("existsByPhoneAndIdNot is false when only the same user has the phone")
     void givenSavedUser_whenExistsByPhoneAndIdNot_sameUser_thenFalse() {
         //given
-        User user = newUser("phone-owner@example.com", "kc-phone-owner");
-        user.setPhone("+7(900)111-11-11");
+        String phone = "+7(900)111-11-11";
+        User user = getJaneRoeTransient();
+        user.setPhone(phone);
         User saved = userRepository.save(user);
 
         //when
-        boolean taken = userRepository.existsByPhoneAndIdNot("+7(900)111-11-11", saved.getId());
+        boolean taken = userRepository.existsByPhoneAndIdNot(phone, saved.getId());
 
         //then
         assertThat(taken).isFalse();
@@ -192,15 +199,17 @@ class UserRepositoryTest extends AbstractRepositoryIntegrationTest {
     @DisplayName("existsByPhoneAndIdNot is true when another user already has the phone")
     void givenTwoUsers_whenExistsByPhoneAndIdNot_otherUserPhone_thenTrue() {
         //given
-        User u1 = newUser("p1@example.com", "kc-p1");
-        u1.setPhone("+7(900)333-33-33");
+        String johnPhone = "+7(900)333-33-33";
+        String janePhone = "+7(900)444-44-44";
+        User u1 = getJohnDoeTransient();
+        u1.setPhone(johnPhone);
         userRepository.save(u1);
-        User u2 = newUser("p2@example.com", "kc-p2");
-        u2.setPhone("+7(900)444-44-44");
+        User u2 = getJaneRoeTransient();
+        u2.setPhone(janePhone);
         User savedU2 = userRepository.save(u2);
 
         //when
-        boolean taken = userRepository.existsByPhoneAndIdNot("+7(900)333-33-33", savedU2.getId());
+        boolean taken = userRepository.existsByPhoneAndIdNot(johnPhone, savedU2.getId());
 
         //then
         assertThat(taken).isTrue();
@@ -210,7 +219,7 @@ class UserRepositoryTest extends AbstractRepositoryIntegrationTest {
     @DisplayName("Delete removes user and it is no longer findable by id")
     void givenSavedUser_whenDeleteById_thenUserIsRemoved() {
         //given
-        User saved = userRepository.save(newUser("delete-me@example.com", "kc-delete-user"));
+        User saved = userRepository.save(getJohnDoeTransient());
 
         //when
         userRepository.deleteById(saved.getId());

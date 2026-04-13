@@ -64,8 +64,13 @@ class AdServiceTest {
     @InjectMocks
     private AdService adService;
 
-    private static AdCreateUpdateDto sampleDto() {
+    private static AdCreateUpdateDto sampleCreateDto() {
         return new AdCreateUpdateDto("Title", 3L, "Desc", BigDecimal.TEN, Condition.NEW);
+    }
+
+    private static AdDto adDtoListMappingStub() {
+        LocalDateTime now = LocalDateTime.now();
+        return new AdDto(1L, "t", 2L, 3L, "d", BigDecimal.ONE, Condition.NEW, Status.ACTIVE, now, now, null);
     }
 
     @Test
@@ -79,7 +84,7 @@ class AdServiceTest {
 
         //when
         //then
-        assertThatThrownBy(() -> adService.create(sampleDto(), files))
+        assertThatThrownBy(() -> adService.create(sampleCreateDto(), files))
                 .isInstanceOf(ImageUploadException.class);
     }
 
@@ -87,10 +92,10 @@ class AdServiceTest {
     @DisplayName("create saves ad with ACTIVE status and expiry, returns DTO")
     void givenValidCreateRequest_whenCreate_thenSavesActiveAdAndReturnsDto() {
         //given
-        AdCreateUpdateDto dto = sampleDto();
+        AdCreateUpdateDto dto = sampleCreateDto();
         Ad model = DataUtils.newAd(null, null, "Title", "Desc", BigDecimal.TEN, Condition.NEW, null);
         given(adMapper.toModel(dto)).willReturn(model);
-        User author = DataUtils.newUser("author@example.com", "author-sub");
+        User author = DataUtils.getJohnDoeTransient();
         author.setId(7L);
         given(currentUserService.getRequiredUser()).willReturn(author);
         Category category = DataUtils.newCategory(3L, "Category");
@@ -102,9 +107,9 @@ class AdServiceTest {
             a.setCategory(category);
             return a;
         });
-        AdDto mapped = new AdDto(
-                100L, "Title", 7L, 3L, "Desc", BigDecimal.TEN, Condition.NEW,
-                Status.ACTIVE, LocalDateTime.now(), LocalDateTime.now().plusDays(30), null);
+        LocalDateTime createdAt = LocalDateTime.now();
+        AdDto mapped = new AdDto(100L, "Title", 7L, 3L, "Desc", BigDecimal.TEN, Condition.NEW, Status.ACTIVE,
+                createdAt, createdAt.plusDays(30), null);
         given(adRepository.findById(100L)).willReturn(Optional.of(model));
         given(adMapper.toDto(model)).willReturn(mapped);
 
@@ -136,9 +141,8 @@ class AdServiceTest {
         Ad ad = DataUtils.newAd(null, null, "t", "d", BigDecimal.ONE, Condition.USED, Status.ACTIVE);
         ad.setId(1L);
         given(adRepository.findById(1L)).willReturn(Optional.of(ad));
-        AdDto raw = new AdDto(
-                1L, "t", 2L, 3L, "d", BigDecimal.ONE, Condition.USED, Status.ACTIVE,
-                LocalDateTime.now(), LocalDateTime.now(),
+        LocalDateTime now = LocalDateTime.now();
+        AdDto raw = new AdDto(1L, "t", 2L, 3L, "d", BigDecimal.ONE, Condition.USED, Status.ACTIVE, now, now,
                 List.of(new ImageDto(9L, "k.jpg", null, 0)));
         given(adMapper.toDto(ad)).willReturn(raw);
         given(storageService.getPublicUrl("k.jpg")).willReturn("http://pub/k.jpg");
@@ -157,9 +161,7 @@ class AdServiceTest {
         Ad ad = DataUtils.newAd(null, null, "t", "d", BigDecimal.ONE, Condition.NEW, Status.ACTIVE);
         given(adRepository.searchWithFts(any(), any(), any(), any(), eq("phone")))
                 .willReturn(List.of(ad));
-        given(adMapper.toListDto(List.of(ad))).willReturn(List.of(
-                new AdDto(1L, "t", 2L, 3L, "d", BigDecimal.ONE, Condition.NEW, Status.ACTIVE,
-                        LocalDateTime.now(), LocalDateTime.now(), null)));
+        given(adMapper.toListDto(List.of(ad))).willReturn(List.of(adDtoListMappingStub()));
 
         //when
         List<AdDto> list = adService.getAll(null, null, null, null, "phone");
@@ -176,9 +178,7 @@ class AdServiceTest {
         //given
         Ad ad = DataUtils.newAd(null, null, "t", "d", BigDecimal.ONE, Condition.NEW, Status.ACTIVE);
         given(adRepository.findAll(ArgumentMatchers.<Specification<Ad>>any())).willReturn(List.of(ad));
-        given(adMapper.toListDto(List.of(ad))).willReturn(List.of(
-                new AdDto(1L, "t", 2L, 3L, "d", BigDecimal.ONE, Condition.NEW, Status.ACTIVE,
-                        LocalDateTime.now(), LocalDateTime.now(), null)));
+        given(adMapper.toListDto(List.of(ad))).willReturn(List.of(adDtoListMappingStub()));
 
         //when
         List<AdDto> list = adService.getAll(null, null, null, null, "   ");
@@ -195,9 +195,7 @@ class AdServiceTest {
         //given
         Ad ad = DataUtils.newAd(null, null, "t", "d", BigDecimal.ONE, Condition.NEW, Status.ACTIVE);
         given(adRepository.findAll(ArgumentMatchers.<Specification<Ad>>any())).willReturn(List.of(ad));
-        given(adMapper.toListDto(List.of(ad))).willReturn(List.of(
-                new AdDto(1L, "t", 2L, 3L, "d", BigDecimal.ONE, Condition.NEW, Status.ACTIVE,
-                        LocalDateTime.now(), LocalDateTime.now(), null)));
+        given(adMapper.toListDto(List.of(ad))).willReturn(List.of(adDtoListMappingStub()));
 
         //when
         List<AdDto> list = adService.getAllByUserId(5L, null, null, null, null, null);
@@ -226,7 +224,7 @@ class AdServiceTest {
 
         //when
         //then
-        assertThatThrownBy(() -> adService.update(1L, sampleDto(), null, newImages))
+        assertThatThrownBy(() -> adService.update(1L, sampleCreateDto(), null, newImages))
                 .isInstanceOf(ImageUploadException.class);
     }
 
