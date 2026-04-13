@@ -2,9 +2,9 @@ package com.dimidev.marketplace.exception;
 
 import org.springframework.http.HttpStatus;
 
-public class ConflictException extends ApiException {
+public class DuplicateResourceException extends ApiException {
 
-    public ConflictException(String message) {
+    public DuplicateResourceException(String message) {
         super(HttpStatus.CONFLICT, message);
     }
 }

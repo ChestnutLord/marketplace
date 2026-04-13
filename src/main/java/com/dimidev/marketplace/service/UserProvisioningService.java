@@ -1,6 +1,6 @@
 package com.dimidev.marketplace.service;
 
-import com.dimidev.marketplace.exception.ConflictException;
+import com.dimidev.marketplace.exception.DuplicateResourceException;
 import com.dimidev.marketplace.model.Role;
 import com.dimidev.marketplace.model.User;
 import com.dimidev.marketplace.repository.UserRepository;
@@ -64,10 +64,10 @@ public class UserProvisioningService {
 
     private void assertNewUserUnique(String sub, ProfileSnapshot snap) {
         if (userRepository.existsByEmail(snap.email())) {
-            throw new ConflictException("Пользователь с таким email уже существует");
+            throw new DuplicateResourceException("Пользователь с таким email уже существует");
         }
         if (StringUtils.hasText(snap.phone()) && userRepository.existsByPhone(snap.phone())) {
-            throw new ConflictException("Пользователь с таким номером телефона уже существует");
+            throw new DuplicateResourceException("Пользователь с таким номером телефона уже существует");
         }
     }
 

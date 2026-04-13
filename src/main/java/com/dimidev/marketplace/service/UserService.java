@@ -4,7 +4,7 @@ import com.dimidev.marketplace.dto.user.AvatarResponse;
 import com.dimidev.marketplace.dto.user.UserCreateUpdateDto;
 import com.dimidev.marketplace.dto.user.UserDto;
 import com.dimidev.marketplace.event.UserDeletedEvent;
-import com.dimidev.marketplace.exception.ConflictException;
+import com.dimidev.marketplace.exception.DuplicateResourceException;
 import com.dimidev.marketplace.exception.NotFoundException;
 import com.dimidev.marketplace.mapper.UserMapper;
 import com.dimidev.marketplace.model.User;
@@ -32,10 +32,10 @@ public class UserService {
     public UserDto update(Long id, UserCreateUpdateDto dto) {
         User user = getEntityById(id);
         if (userRepository.existsByEmailAndIdNot(dto.email(), id)) {
-            throw new ConflictException("Пользователь с таким email уже существует");
+            throw new DuplicateResourceException("Пользователь с таким email уже существует");
         }
         if (userRepository.existsByPhoneAndIdNot(dto.phone(), id)) {
-            throw new ConflictException("Пользователь с таким номером телефона уже существует");
+            throw new DuplicateResourceException("Пользователь с таким номером телефона уже существует");
         }
         user.setFirstName(dto.firstName());
         user.setLastName(dto.lastName());
