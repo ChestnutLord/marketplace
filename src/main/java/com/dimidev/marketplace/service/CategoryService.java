@@ -2,12 +2,14 @@ package com.dimidev.marketplace.service;
 
 import com.dimidev.marketplace.dto.category.CategoryCreateUpdateDto;
 import com.dimidev.marketplace.dto.category.CategoryDto;
+import com.dimidev.marketplace.exception.ApiException;
 import com.dimidev.marketplace.exception.NotFoundException;
 import com.dimidev.marketplace.mapper.CategoryMapper;
 import com.dimidev.marketplace.model.Category;
 import com.dimidev.marketplace.repository.CategoryRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -24,10 +26,7 @@ public class CategoryService {
     @Transactional
     public CategoryDto create(CategoryCreateUpdateDto dto) {
         Category category = categoryMapper.toModel(dto);
-        if (dto.parentId() != null) {
-            Category parentCat = getEntityById(dto.parentId());
-            category.setParent(parentCat);
-        }
+        setParent(category, dto.parentId(), category.getId(), true);
         Category saved = categoryRepository.save(category);
         log.info("category created: categoryId={} parentId={}", saved.getId(), dto.parentId());
         return categoryMapper.toDto(saved);
@@ -36,12 +35,7 @@ public class CategoryService {
     @Transactional
     public CategoryDto update(Long id, CategoryCreateUpdateDto dto) {
         Category category = getEntityById(id);
-        if (dto.parentId() != null) {
-            Category parentCat = getEntityById(dto.parentId());
-            category.setParent(parentCat);
-        } else {
-            category.setParent(null);
-        }
+        setParent(category, dto.parentId(), id, false);
         category.setName(dto.name());
         Category saved = categoryRepository.save(category);
         log.info("category updated: categoryId={} parentId={}", id, dto.parentId());
@@ -70,5 +64,27 @@ public class CategoryService {
         getEntityById(id);
         categoryRepository.deleteById(id);
         log.info("category deleted: categoryId={}", id);
+    }
+
+    private void setParent(Category category, Long parentId, Long categoryId, boolean allowNullParent) {
+        if (parentId == null) {
+            if (!allowNullParent && category.getParent() != null) {
+                throw new ApiException(HttpStatus.BAD_REQUEST,
+                        "Нельзя сделать подкатегорию корневой через обновление");
+            }
+            return;
+        }
+
+        if (categoryId != null && categoryId.equals(parentId)) {
+            throw new ApiException(HttpStatus.BAD_REQUEST,
+                    "Категория не может быть родителем самой себе");
+        }
+
+        Category parentCat = getEntityById(parentId);
+        if (parentCat.getParent() != null) {
+            throw new ApiException(HttpStatus.BAD_REQUEST,
+                    "В качестве родительской можно указать только корневую категорию");
+        }
+        category.setParent(parentCat);
     }
 }
