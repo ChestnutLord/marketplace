@@ -16,6 +16,7 @@ public final class DataUtils {
     private DataUtils() {
     }
 
+    // User
     public static User newUser(String email, String keycloakSub) {
         User user = new User();
         user.setKeycloakSub(keycloakSub);
@@ -24,6 +25,7 @@ public final class DataUtils {
         return user;
     }
 
+    // Category
     public static Category newRootCategory(String name) {
         Category category = new Category();
         category.setName(name);
@@ -37,6 +39,20 @@ public final class DataUtils {
         return category;
     }
 
+    public static Category newCategory(Long id, String name) {
+        Category category = new Category();
+        category.setId(id);
+        category.setName(name);
+        return category;
+    }
+
+    public static Category newCategory(Long id, String name, Category parent) {
+        Category category = newCategory(id, name);
+        category.setParent(parent);
+        return category;
+    }
+
+    // Ad
     public static Ad newAd(User author, Category category, String title, String description, BigDecimal price,
                            Condition condition, Status status) {
         Ad ad = new Ad();
@@ -50,6 +66,7 @@ public final class DataUtils {
         return ad;
     }
 
+    // Image
     public static Image newImage(Ad ad, String fileName, int position) {
         Image image = new Image();
         image.setAd(ad);
@@ -58,6 +75,7 @@ public final class DataUtils {
         return image;
     }
 
+    // Comment
     public static Comment newComment(Ad ad, User author, String text) {
         return newComment(ad, author, null, text);
     }
