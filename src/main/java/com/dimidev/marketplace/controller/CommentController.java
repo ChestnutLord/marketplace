@@ -40,7 +40,7 @@ public class CommentController implements CommentApi {
 
     @Override
     @PutMapping("/{id}")
-    @PreAuthorize("@resourceOwnershipService.isOwnerOfComment(#id, authentication.name) and @resourceOwnershipService.isCommentInAd(#id, #adId)")
+    @PreAuthorize("@resourceOwnershipService.isOwnerOfComment(#id, authentication.name)")
     public CommentDto update(@PathVariable Long adId,
                              @PathVariable Long id,
                              @RequestBody CommentCreateUpdateDto dto) {
@@ -49,7 +49,7 @@ public class CommentController implements CommentApi {
 
     @Override
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasRole('ADMIN') or (@resourceOwnershipService.isOwnerOfComment(#id, authentication.name) and @resourceOwnershipService.isCommentInAd(#id, #adId))")
+    @PreAuthorize("hasRole('ADMIN') or @resourceOwnershipService.isOwnerOfComment(#id, authentication.name)")
     public void deleteById(@PathVariable Long adId, @PathVariable Long id) {
         commentService.deleteById(adId, id);
     }

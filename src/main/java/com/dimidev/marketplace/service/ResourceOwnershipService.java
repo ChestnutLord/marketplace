@@ -92,10 +92,6 @@ public class ResourceOwnershipService {
         return commentRepository.existsByIdAndAuthor_KeycloakSub(commentId, currentUserSub);
     }
 
-    public boolean isCommentInAd(Long commentId, Long adId) {
-        return commentRepository.existsByIdAndAdId(commentId, adId);
-    }
-
     public void requireOwnerOfAd(Ad ad) {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         if (!isOwnerOfAd(ad, auth)) {
