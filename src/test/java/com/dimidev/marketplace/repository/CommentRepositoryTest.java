@@ -74,6 +74,23 @@ class CommentRepositoryTest extends AbstractRepositoryIntegrationTest {
     }
 
     @Test
+    @DisplayName("findByIdAndAdId returns empty when ad id does not match")
+    void givenComment_whenFindByIdAndAdIdWrongAd_thenEmpty() {
+        //given
+        User author = userRepository.save(newUser("wrongad@example.com", "kc-wrongad"));
+        Category cat = categoryRepository.save(newRootCategory("WrongAd"));
+        Ad ad = adRepository.save(
+                newAd(author, cat, "Ad", "описание", BigDecimal.ONE, Condition.USED, Status.ACTIVE));
+        Comment saved = commentRepository.save(newComment(ad, author, "c"));
+
+        //when
+        var found = commentRepository.findByIdAndAdId(saved.getId(), ad.getId() + 999L);
+
+        //then
+        assertThat(found).isEmpty();
+    }
+
+    @Test
     @DisplayName("existsByIdAndAuthor_KeycloakSub is true for matching author")
     void givenComment_whenExistsByIdAndAuthorKeycloakSub_thenTrue() {
         //given
@@ -102,40 +119,6 @@ class CommentRepositoryTest extends AbstractRepositoryIntegrationTest {
 
         //when
         boolean exists = commentRepository.existsByIdAndAuthor_KeycloakSub(c.getId(), "kc-other");
-
-        //then
-        assertThat(exists).isFalse();
-    }
-
-    @Test
-    @DisplayName("existsByIdAndAdId is true when comment belongs to ad")
-    void givenComment_whenExistsByIdAndAdId_thenTrue() {
-        //given
-        User author = userRepository.save(newUser("adcheck@example.com", "kc-adcheck"));
-        Category cat = categoryRepository.save(newRootCategory("Y"));
-        Ad ad = adRepository.save(
-                newAd(author, cat, "Y", "описание", BigDecimal.TEN, Condition.NEW, Status.ACTIVE));
-        Comment c = commentRepository.save(newComment(ad, author, "reply"));
-
-        //when
-        boolean exists = commentRepository.existsByIdAndAdId(c.getId(), ad.getId());
-
-        //then
-        assertThat(exists).isTrue();
-    }
-
-    @Test
-    @DisplayName("existsByIdAndAdId is false when ad id does not match")
-    void givenComment_whenExistsByIdAndWrongAdId_thenFalse() {
-        //given
-        User author = userRepository.save(newUser("mix@example.com", "kc-mix"));
-        Category cat = categoryRepository.save(newRootCategory("Mix"));
-        Ad ad = adRepository.save(
-                newAd(author, cat, "Mix ad", "описание", BigDecimal.TEN, Condition.NEW, Status.ACTIVE));
-        Comment c = commentRepository.save(newComment(ad, author, "x"));
-
-        //when
-        boolean exists = commentRepository.existsByIdAndAdId(c.getId(), ad.getId() + 999L);
 
         //then
         assertThat(exists).isFalse();
