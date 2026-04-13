@@ -1,0 +1,189 @@
+package com.dimidev.marketplace.rest;
+
+import com.dimidev.marketplace.controller.AdController;
+import com.dimidev.marketplace.dto.ad.AdCreateUpdateDto;
+import com.dimidev.marketplace.dto.ad.AdDto;
+import com.dimidev.marketplace.model.Condition;
+import com.dimidev.marketplace.model.Status;
+import com.dimidev.marketplace.service.AdService;
+import com.dimidev.marketplace.service.UserProvisioningService;
+import tools.jackson.databind.ObjectMapper;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.util.List;
+
+import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.verify;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+@WebMvcTest(controllers = AdController.class)
+@AutoConfigureMockMvc(addFilters = false)
+class AdControllerTest {
+
+    @Autowired
+    private MockMvc mockMvc;
+    @Autowired
+    private ObjectMapper objectMapper;
+
+    @MockitoBean
+    private AdService adService;
+    @MockitoBean
+    private UserProvisioningService userProvisioningService;
+
+    @Test
+    @DisplayName("create returns created ad dto")
+    void givenCreateRequest_whenCreate_thenReturnsCreatedAd() throws Exception {
+        //given
+        AdCreateUpdateDto request = new AdCreateUpdateDto("Phone", 1L, "Good phone", BigDecimal.TEN, Condition.NEW);
+        MockMultipartFile adPart = new MockMultipartFile(
+                "ad", "", MediaType.APPLICATION_JSON_VALUE, objectMapper.writeValueAsBytes(request));
+        MockMultipartFile imagePart = new MockMultipartFile("images", "img1.jpg", "image/jpeg", "img".getBytes());
+        LocalDateTime t0 = LocalDateTime.now();
+        AdDto expected = new AdDto(1L, "Phone", 2L, 1L, "Good phone", BigDecimal.TEN, Condition.NEW,
+                Status.ACTIVE, t0, t0.plusDays(30), null);
+        given(adService.create(request, List.of(imagePart))).willReturn(expected);
+
+        //when
+        var result = mockMvc.perform(multipart("/api/ads")
+                .file(adPart)
+                .file(imagePart));
+
+        //then
+        result.andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(1))
+                .andExpect(jsonPath("$.title").value("Phone"))
+                .andExpect(jsonPath("$.categoryId").value(1));
+        verify(adService).create(request, List.of(imagePart));
+    }
+
+    @Test
+    @DisplayName("update returns updated ad dto")
+    void givenUpdateRequest_whenUpdate_thenReturnsUpdatedAd() throws Exception {
+        //given
+        AdCreateUpdateDto request = new AdCreateUpdateDto("Phone updated", 1L, "Great phone", BigDecimal.ONE, Condition.USED);
+        MockMultipartFile adPart = new MockMultipartFile(
+                "ad", "", MediaType.APPLICATION_JSON_VALUE, objectMapper.writeValueAsBytes(request));
+        MockMultipartFile imagePart = new MockMultipartFile("images", "img2.jpg", "image/jpeg", "img".getBytes());
+        List<MultipartFile> images = List.of(imagePart);
+        LocalDateTime t1 = LocalDateTime.now();
+        AdDto expected = new AdDto(3L, "Phone updated", 2L, 1L, "Great phone", BigDecimal.ONE, Condition.USED,
+                Status.ACTIVE, t1, t1.plusDays(30), null);
+        given(adService.update(3L, request, null, images)).willReturn(expected);
+
+        //when
+        var result = mockMvc.perform(multipart("/api/ads/{id}", 3L)
+                .file(adPart)
+                .file(imagePart)
+                .with(req -> {
+                    req.setMethod("PUT");
+                    return req;
+                }));
+
+        //then
+        result.andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(3))
+                .andExpect(jsonPath("$.title").value("Phone updated"))
+                .andExpect(jsonPath("$.condition").value("USED"));
+        verify(adService).update(3L, request, null, images);
+    }
+
+    @Test
+    @DisplayName("getById returns ad dto")
+    void givenAdId_whenGetById_thenReturnsAd() throws Exception {
+        //given
+        LocalDateTime t2 = LocalDateTime.now();
+        AdDto expected = new AdDto(5L, "Camera", 2L, 3L, "Mirrorless", BigDecimal.valueOf(500), Condition.USED,
+                Status.ACTIVE, t2, t2.plusDays(30), null);
+        given(adService.getById(5L)).willReturn(expected);
+
+        //when
+        var result = mockMvc.perform(get("/api/ads/{id}", 5L));
+
+        //then
+        result.andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(5))
+                .andExpect(jsonPath("$.title").value("Camera"));
+        verify(adService).getById(5L);
+    }
+
+    @Test
+    @DisplayName("getAll delegates filter params and returns ad list")
+    void givenFilterParams_whenGetAll_thenReturnsAds() throws Exception {
+        //given
+        List<Long> categoryIds = List.of(1L, 2L);
+        LocalDateTime t3 = LocalDateTime.now();
+        List<AdDto> expected = List.of(
+                new AdDto(1L, "Phone", 2L, 1L, "Good", BigDecimal.TEN, Condition.NEW, Status.ACTIVE, t3,
+                        t3.plusDays(30), null));
+        given(adService.getAll(categoryIds, BigDecimal.ONE, BigDecimal.TEN, Condition.NEW, "phone")).willReturn(expected);
+
+        //when
+        var result = mockMvc.perform(get("/api/ads")
+                .param("categoryIds", "1", "2")
+                .param("priceFrom", "1")
+                .param("priceTo", "10")
+                .param("condition", "NEW")
+                .param("query", "phone"));
+
+        //then
+        result.andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].id").value(1))
+                .andExpect(jsonPath("$[0].title").value("Phone"));
+        verify(adService).getAll(categoryIds, BigDecimal.ONE, BigDecimal.TEN, Condition.NEW, "phone");
+    }
+
+    @Test
+    @DisplayName("getAllByUserId delegates filter params and returns user ad list")
+    void givenUserIdAndFilterParams_whenGetAllByUserId_thenReturnsAds() throws Exception {
+        //given
+        List<Long> categoryIds = List.of(4L);
+        List<Status> statuses = List.of(Status.ACTIVE, Status.INACTIVE);
+        LocalDateTime t4 = LocalDateTime.now();
+        List<AdDto> expected = List.of(new AdDto(11L, "Bike", 7L, 4L, "Fast", BigDecimal.valueOf(300),
+                Condition.USED, Status.ACTIVE, t4, t4.plusDays(30), null));
+        given(adService.getAllByUserId(7L, categoryIds, BigDecimal.ONE, BigDecimal.valueOf(1000), Condition.USED, statuses))
+                .willReturn(expected);
+
+        //when
+        var result = mockMvc.perform(get("/api/ads/users/{id}", 7L)
+                .param("categoryIds", "4")
+                .param("priceFrom", "1")
+                .param("priceTo", "1000")
+                .param("condition", "USED")
+                .param("statuses", "ACTIVE", "INACTIVE"));
+
+        //then
+        result.andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].id").value(11))
+                .andExpect(jsonPath("$[0].authorId").value(7));
+        verify(adService).getAllByUserId(7L, categoryIds, BigDecimal.ONE, BigDecimal.valueOf(1000), Condition.USED, statuses);
+    }
+
+    @Test
+    @DisplayName("deleteById returns ok and delegates to service")
+    void givenAdId_whenDeleteById_thenReturnsOk() throws Exception {
+        //given
+
+        //when
+        var result = mockMvc.perform(delete("/api/ads/{id}", 6L));
+
+        //then
+        result.andExpect(status().isOk());
+        verify(adService).deleteById(6L);
+    }
+}
