@@ -158,6 +158,15 @@ public class AdService {
         log.info("ad deleted: adId={}", id);
     }
 
+    @Transactional
+    public AdDto deactivateById(Long id) {
+        Ad ad = getEntityById(id);
+        resourceOwnershipService.requireOwnerOfAd(ad);
+        ad.setStatus(Status.INACTIVE);
+        log.info("ad deactivated: adId={}", id);
+        return enrichImageUrls(adMapper.toDto(ad));
+    }
+
     // Нужен для чистки object storage.
     @Transactional
     public void deleteAllByAuthorId(Long id) {

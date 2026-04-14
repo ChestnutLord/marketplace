@@ -276,6 +276,27 @@ class AdServiceTest {
     }
 
     @Test
+    @DisplayName("deactivateById sets INACTIVE for owner ad and returns dto")
+    void givenOwnerAd_whenDeactivateById_thenSetsInactiveAndReturnsMappedDto() {
+        //given
+        Ad ad = DataUtils.newAd(null, null, "t", "d", BigDecimal.ONE, Condition.NEW, Status.ACTIVE);
+        ad.setId(10L);
+        given(adRepository.findById(10L)).willReturn(Optional.of(ad));
+        willDoNothing().given(resourceOwnershipService).requireOwnerOfAd(ad);
+        LocalDateTime now = LocalDateTime.now();
+        AdDto mapped = new AdDto(10L, "t", 2L, 3L, "d", BigDecimal.ONE, Condition.NEW, Status.INACTIVE, now, now, null);
+        given(adMapper.toDto(ad)).willReturn(mapped);
+
+        //when
+        AdDto result = adService.deactivateById(10L);
+
+        //then
+        assertThat(ad.getStatus()).isEqualTo(Status.INACTIVE);
+        assertThat(result.status()).isEqualTo(Status.INACTIVE);
+        verify(resourceOwnershipService).requireOwnerOfAd(ad);
+    }
+
+    @Test
     @DisplayName("onUserDelete removes author ads from storage and bulk deletes by author id")
     void givenUserDeletedEventWithAuthorAds_whenOnUserDelete_thenRemovesImagesAndDeletesByAuthor() {
         //given

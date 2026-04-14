@@ -75,4 +75,11 @@ public class AdController implements AdApi {
     public void deleteById(@PathVariable Long id) {
         adService.deleteById(id);
     }
+
+    @Override
+    @PatchMapping("/{id}/inactive")
+    @PreAuthorize("@resourceOwnershipService.isOwnerOfAd(#id, authentication.name)")
+    public AdDto deactivateById(@PathVariable Long id) {
+        return adService.deactivateById(id);
+    }
 }

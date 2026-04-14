@@ -28,6 +28,7 @@ import static org.mockito.Mockito.verify;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -185,5 +186,24 @@ class AdControllerTest {
         //then
         result.andExpect(status().isOk());
         verify(adService).deleteById(6L);
+    }
+
+    @Test
+    @DisplayName("deactivateById returns updated ad dto with INACTIVE status")
+    void givenAdId_whenDeactivateById_thenReturnsInactiveAd() throws Exception {
+        //given
+        LocalDateTime t5 = LocalDateTime.now();
+        AdDto expected = new AdDto(9L, "Laptop", 2L, 3L, "Work laptop", BigDecimal.valueOf(700),
+                Condition.USED, Status.INACTIVE, t5, t5.plusDays(30), null);
+        given(adService.deactivateById(9L)).willReturn(expected);
+
+        //when
+        var result = mockMvc.perform(patch("/api/ads/{id}/inactive", 9L));
+
+        //then
+        result.andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(9))
+                .andExpect(jsonPath("$.status").value("INACTIVE"));
+        verify(adService).deactivateById(9L);
     }
 }

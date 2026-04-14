@@ -60,4 +60,7 @@ public interface AdApi {
 
     @Operation(summary = "Удалить объявление по id")
     void deleteById(@Min(1) Long id);
+
+    @Operation(summary = "Деактивировать объявление по id")
+    AdDto deactivateById(@Min(1) Long id);
 }
