@@ -1,0 +1,46 @@
+package com.dimidev.marketplace.controller;
+
+import com.dimidev.marketplace.controller.api.FavoriteAdApi;
+import com.dimidev.marketplace.dto.ad.AdDto;
+import com.dimidev.marketplace.service.FavoriteAdService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/users/{userId}/favorites")
+@RequiredArgsConstructor
+@Validated
+public class FavoriteAdController implements FavoriteAdApi {
+
+    private final FavoriteAdService favoriteAdService;
+
+    @Override
+    @PostMapping("/{adId}")
+    @PreAuthorize("@resourceOwnershipService.isOwnerOfUser(#userId, authentication.name)")
+    public void addById(@PathVariable Long userId, @PathVariable Long adId) {
+        favoriteAdService.addById(userId, adId);
+    }
+
+    @Override
+    @GetMapping
+    @PreAuthorize("@resourceOwnershipService.isOwnerOfUser(#userId, authentication.name)")
+    public List<AdDto> getAll(@PathVariable Long userId) {
+        return favoriteAdService.getAll(userId);
+    }
+
+    @Override
+    @DeleteMapping("/{adId}")
+    @PreAuthorize("@resourceOwnershipService.isOwnerOfUser(#userId, authentication.name)")
+    public void deleteById(@PathVariable Long userId, @PathVariable Long adId) {
+        favoriteAdService.deleteById(userId, adId);
+    }
+}

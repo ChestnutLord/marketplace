@@ -1,0 +1,14 @@
+package com.dimidev.marketplace.repository;
+
+import com.dimidev.marketplace.model.FavoriteAd;
+import com.dimidev.marketplace.model.FavoriteAdId;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
+
+import java.util.List;
+
+@Repository
+public interface FavoriteAdRepository extends JpaRepository<FavoriteAd, FavoriteAdId> {
+
+    List<FavoriteAd> findAllByIdUserIdOrderByAddedAtDesc(Long userId);
+}
