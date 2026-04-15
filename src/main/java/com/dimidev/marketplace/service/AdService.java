@@ -4,7 +4,6 @@ import com.dimidev.marketplace.dto.ad.AdCreateUpdateDto;
 import com.dimidev.marketplace.dto.ad.AdDto;
 import com.dimidev.marketplace.dto.image.ImageDto;
 import com.dimidev.marketplace.event.UserDeletedEvent;
-import com.dimidev.marketplace.exception.ApiException;
 import com.dimidev.marketplace.exception.ImageUploadException;
 import com.dimidev.marketplace.exception.NotFoundException;
 import com.dimidev.marketplace.mapper.AdMapper;
@@ -14,7 +13,6 @@ import com.dimidev.marketplace.repository.AdRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.jpa.domain.Specification;
-import org.springframework.http.HttpStatus;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -53,8 +51,7 @@ public class AdService {
         }
         Ad ad = adMapper.toModel(dto);
         ad.setAuthor(currentUserService.getRequiredUser());
-        Category category = categoryService.getEntityById(dto.categoryId());
-        validateCategoryIsActive(category);
+        Category category = categoryService.requireActiveSubcategory(null, dto.categoryId());
         ad.setCategory(category);
         ad.setStatus(Status.ACTIVE);
         ad.setExpiresAt(LocalDateTime.now().plusDays(30));
@@ -81,8 +78,7 @@ public class AdService {
             throw new ImageUploadException("Количество фото не должно превышать 10");
         }
         ad.setTitle(dto.title());
-        Category category = categoryService.getEntityById(dto.categoryId());
-        validateCategoryIsActive(category);
+        Category category = categoryService.requireActiveSubcategory(null, dto.categoryId());
         ad.setCategory(category);
         ad.setDescription(dto.description());
         ad.setPrice(dto.price());
@@ -261,12 +257,5 @@ public class AdService {
             ad.setImages(new ArrayList<>());
         }
         return ad.getImages();
-    }
-
-    private void validateCategoryIsActive(Category category) {
-        if (category.getStatus() != CategoryStatus.ACTIVE) {
-            throw new ApiException(HttpStatus.CONFLICT,
-                    "Категория временно недоступна для новых объявлений");
-        }
     }
 }

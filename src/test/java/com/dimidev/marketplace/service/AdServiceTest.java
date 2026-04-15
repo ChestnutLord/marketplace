@@ -4,6 +4,7 @@ import com.dimidev.marketplace.dto.ad.AdCreateUpdateDto;
 import com.dimidev.marketplace.dto.ad.AdDto;
 import com.dimidev.marketplace.dto.image.ImageDto;
 import com.dimidev.marketplace.event.UserDeletedEvent;
+import com.dimidev.marketplace.exception.ApiException;
 import com.dimidev.marketplace.exception.ImageUploadException;
 import com.dimidev.marketplace.exception.NotFoundException;
 import com.dimidev.marketplace.mapper.AdMapper;
@@ -99,7 +100,8 @@ class AdServiceTest {
         author.setId(7L);
         given(currentUserService.getRequiredUser()).willReturn(author);
         Category category = DataUtils.newCategory(3L, "Category");
-        given(categoryService.getEntityById(3L)).willReturn(category);
+        category.setParent(DataUtils.newCategory(1L, "Parent"));
+        given(categoryService.requireActiveSubcategory(null, 3L)).willReturn(category);
         given(adRepository.save(model)).willAnswer(inv -> {
             Ad a = inv.getArgument(0);
             a.setId(100L);
@@ -120,6 +122,26 @@ class AdServiceTest {
         assertThat(result.id()).isEqualTo(100L);
         assertThat(model.getStatus()).isEqualTo(Status.ACTIVE);
         assertThat(model.getExpiresAt()).isNotNull();
+    }
+
+    @Test
+    @DisplayName("create throws when category is parent")
+    void givenParentCategory_whenCreate_thenThrowsApiException() {
+        //given
+        AdCreateUpdateDto dto = sampleCreateDto();
+        Ad model = DataUtils.newAd(null, null, "Title", "Desc", BigDecimal.TEN, Condition.NEW, null);
+        given(adMapper.toModel(dto)).willReturn(model);
+        User author = DataUtils.getJohnDoeTransient();
+        author.setId(7L);
+        given(currentUserService.getRequiredUser()).willReturn(author);
+        given(categoryService.requireActiveSubcategory(null, 3L))
+                .willThrow(new ApiException(org.springframework.http.HttpStatus.BAD_REQUEST,
+                        "Объявление можно привязать только к подкатегории"));
+
+        //when
+        //then
+        assertThatThrownBy(() -> adService.create(dto, null))
+                .isInstanceOf(ApiException.class);
     }
 
     @Test
