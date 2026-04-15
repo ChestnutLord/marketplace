@@ -126,7 +126,7 @@ class CategoryControllerTest {
         given(categoryService.getAllSubcatsByParentId(1L)).willReturn(expected);
 
         //when
-        var result = mockMvc.perform(get("/api/categories/parents/{parentId}/subcats", 1L));
+        var result = mockMvc.perform(get("/api/categories/parents/{parentId}", 1L));
 
         //then
         result.andExpect(status().isOk())

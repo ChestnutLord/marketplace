@@ -44,7 +44,7 @@ public class CategoryController implements CategoryApi {
     }
 
     @Override
-    @GetMapping("/parents/{parentId}/subcats")
+    @GetMapping("/parents/{parentId}")
     public List<CategoryDto> getAllSubcatsByParentId(@PathVariable Long parentId) {
         return categoryService.getAllSubcatsByParentId(parentId);
     }
