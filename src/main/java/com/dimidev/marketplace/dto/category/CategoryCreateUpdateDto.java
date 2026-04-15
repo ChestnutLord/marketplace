@@ -1,5 +1,6 @@
 package com.dimidev.marketplace.dto.category;
 
+import com.dimidev.marketplace.model.CategoryStatus;
 import jakarta.validation.constraints.*;
 
 public record CategoryCreateUpdateDto(
@@ -7,6 +8,7 @@ public record CategoryCreateUpdateDto(
         @Size(max = 255)
         String name,
         @Positive(message = "ID родительской категории должен быть положительным")
-        Long parentId
+        Long parentId,
+        CategoryStatus status
 ) {
 }

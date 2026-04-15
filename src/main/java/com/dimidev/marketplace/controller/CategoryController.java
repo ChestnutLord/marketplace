@@ -3,6 +3,7 @@ package com.dimidev.marketplace.controller;
 import com.dimidev.marketplace.controller.api.CategoryApi;
 import com.dimidev.marketplace.dto.category.CategoryCreateUpdateDto;
 import com.dimidev.marketplace.dto.category.CategoryDto;
+import com.dimidev.marketplace.dto.category.CategoryChangeAndDeleteResultDto;
 import com.dimidev.marketplace.service.CategoryService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.validation.annotation.Validated;
@@ -52,5 +53,12 @@ public class CategoryController implements CategoryApi {
     @DeleteMapping("/{id}")
     public void deleteById(@PathVariable Long id) {
         categoryService.deleteById(id);
+    }
+
+    @Override
+    @PostMapping("/change-and-delete")
+    public CategoryChangeAndDeleteResultDto changeAndDelete(@RequestParam Long sourceSubcategoryId,
+                                                            @RequestParam Long targetSubcategoryId) {
+        return categoryService.changeAndDelete(sourceSubcategoryId, targetSubcategoryId);
     }
 }

@@ -6,6 +6,9 @@ import com.dimidev.marketplace.exception.ApiException;
 import com.dimidev.marketplace.exception.NotFoundException;
 import com.dimidev.marketplace.mapper.CategoryMapper;
 import com.dimidev.marketplace.model.Category;
+import com.dimidev.marketplace.model.CategoryStatus;
+import com.dimidev.marketplace.dto.category.CategoryChangeAndDeleteResultDto;
+import com.dimidev.marketplace.repository.AdRepository;
 import com.dimidev.marketplace.repository.CategoryRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -14,6 +17,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.stream.Stream;
 
 @Service
 @RequiredArgsConstructor
@@ -22,10 +26,13 @@ public class CategoryService {
 
     private final CategoryMapper categoryMapper;
     private final CategoryRepository categoryRepository;
+    private final AdRepository adRepository;
+    private final ResourceOwnershipService resourceOwnershipService;
 
     @Transactional
     public CategoryDto create(CategoryCreateUpdateDto dto) {
         Category category = categoryMapper.toModel(dto);
+        category.setStatus(CategoryStatus.ACTIVE);
         setParent(category, dto.parentId(), category.getId(), true);
         Category saved = categoryRepository.save(category);
         log.info("category created: categoryId={} parentId={}", saved.getId(), dto.parentId());
@@ -35,15 +42,25 @@ public class CategoryService {
     @Transactional
     public CategoryDto update(Long id, CategoryCreateUpdateDto dto) {
         Category category = getEntityById(id);
-        setParent(category, dto.parentId(), id, false);
+        if (dto.parentId() != null) {
+            setParent(category, dto.parentId(), id, false);
+        }
         category.setName(dto.name());
+        if (dto.status() != null) {
+            category.setStatus(dto.status());
+        }
         Category saved = categoryRepository.save(category);
-        log.info("category updated: categoryId={} parentId={}", id, dto.parentId());
+        log.info("category updated: categoryId={} parentId={} status={}", id, dto.parentId(), saved.getStatus());
         return categoryMapper.toDto(saved);
     }
 
     public CategoryDto getById(Long id) {
-        return categoryMapper.toDto(getEntityById(id));
+        if (resourceOwnershipService.isCurrentUserAdmin()) {
+            return categoryMapper.toDto(getEntityById(id));
+        }
+        Category category = categoryRepository.findByIdAndStatus(id, CategoryStatus.ACTIVE)
+                .orElseThrow(() -> new NotFoundException("Категория с id= " + id + " не найдена"));
+        return categoryMapper.toDto(category);
     }
 
     public Category getEntityById(Long id) {
@@ -52,18 +69,73 @@ public class CategoryService {
     }
 
     public List<CategoryDto> getAllParentCats() {
-        return categoryMapper.toListDto(categoryRepository.findByParentIsNull());
+        List<Category> categories = resourceOwnershipService.isCurrentUserAdmin()
+                ? categoryRepository.findByParentIsNull()
+                : categoryRepository.findByParentIsNullAndStatus(CategoryStatus.ACTIVE);
+        return categoryMapper.toListDto(categories);
     }
 
     public List<CategoryDto> getAllSubcatsByParentId(Long parentId) {
-        return categoryMapper.toListDto(categoryRepository.findByParentId(parentId));
+        List<Category> categories = resourceOwnershipService.isCurrentUserAdmin()
+                ? categoryRepository.findByParentId(parentId)
+                : categoryRepository.findByParentIdAndStatus(parentId, CategoryStatus.ACTIVE);
+        return categoryMapper.toListDto(categories);
     }
 
     @Transactional
     public void deleteById(Long id) {
-        getEntityById(id);
+        Category category = getEntityById(id);
+        List<Long> categoryIds = collectAffectedCategoryIds(category);
+        long blockingAds = adRepository.countByCategoryIdIn(categoryIds);
+        if (blockingAds > 0) {
+            throw new ApiException(HttpStatus.CONFLICT,
+                    "Нельзя удалить категорию: есть связанные объявления. Сначала перенесите их в другую подкатегорию");
+        }
         categoryRepository.deleteById(id);
         log.info("category deleted: categoryId={}", id);
+    }
+
+    // перенос всех объявлений с подкатегории на другую активную подкатегорию и удалить исходную.
+    @Transactional
+    public CategoryChangeAndDeleteResultDto changeAndDelete(Long sourceSubcategoryId, Long targetSubcategoryId) {
+        Category source = getEntityById(sourceSubcategoryId);
+        if (source.getParent() == null) {
+            throw new ApiException(HttpStatus.BAD_REQUEST,
+                    "Перенос и удаление доступны только для подкатегории");
+        }
+        Category targetSubcategory = requireActiveSubcategory(sourceSubcategoryId, targetSubcategoryId);
+        int movedAdsCount = adRepository.reassignCategories(targetSubcategory.getId(), source.getId());
+        categoryRepository.deleteById(sourceSubcategoryId); 
+        log.info("category change-and-delete finished: sourceSubcategoryId={} movedAds={} targetSubcategoryId={}",
+                sourceSubcategoryId, movedAdsCount, targetSubcategory.getId());
+        return new CategoryChangeAndDeleteResultDto(sourceSubcategoryId, targetSubcategory.getId(), movedAdsCount);
+    }
+
+    public Category requireActiveSubcategory(Long sourceCategoryId, Long categoryId) {
+        Category category = getEntityById(categoryId);
+        if (category.getParent() == null) {
+            throw new ApiException(HttpStatus.BAD_REQUEST,
+                    "Объявление можно привязать только к подкатегории");
+        }
+        if (sourceCategoryId != null && sourceCategoryId.equals(categoryId)) {
+            throw new ApiException(HttpStatus.BAD_REQUEST,
+                    "Нельзя переносить объявления в ту же категорию");
+        }
+        if (category.getStatus() != CategoryStatus.ACTIVE) {
+            throw new ApiException(HttpStatus.CONFLICT,
+                    "Категория временно недоступна для новых объявлений");
+        }
+        return category;
+    }
+
+    private List<Long> collectAffectedCategoryIds(Category source) {
+        if (source.getParent() != null) {
+            return List.of(source.getId());
+        }
+        List<Long> subcategoryIds = categoryRepository.findByParentId(source.getId()).stream()
+                .map(Category::getId)
+                .toList();
+        return Stream.concat(Stream.of(source.getId()), subcategoryIds.stream()).toList();
     }
 
     private void setParent(Category category, Long parentId, Long categoryId, boolean allowNullParent) {

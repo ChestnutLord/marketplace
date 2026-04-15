@@ -6,6 +6,9 @@ import com.dimidev.marketplace.exception.ApiException;
 import com.dimidev.marketplace.exception.NotFoundException;
 import com.dimidev.marketplace.mapper.CategoryMapper;
 import com.dimidev.marketplace.model.Category;
+import com.dimidev.marketplace.model.CategoryStatus;
+import com.dimidev.marketplace.dto.category.CategoryChangeAndDeleteResultDto;
+import com.dimidev.marketplace.repository.AdRepository;
 import com.dimidev.marketplace.repository.CategoryRepository;
 import com.dimidev.marketplace.util.DataUtils;
 import org.junit.jupiter.api.DisplayName;
@@ -31,6 +34,10 @@ class CategoryServiceTest {
     private CategoryMapper categoryMapper;
     @Mock
     private CategoryRepository categoryRepository;
+    @Mock
+    private AdRepository adRepository;
+    @Mock
+    private ResourceOwnershipService resourceOwnershipService;
 
     @InjectMocks
     private CategoryService categoryService;
@@ -45,10 +52,10 @@ class CategoryServiceTest {
         given(categoryRepository.findById(10L)).willReturn(Optional.of(parent));
         Category saved = DataUtils.newCategory(2L, "Child", parent);
         given(categoryRepository.save(model)).willReturn(saved);
-        given(categoryMapper.toDto(saved)).willReturn(new CategoryDto(2L, "Child", 10L));
+        given(categoryMapper.toDto(saved)).willReturn(new CategoryDto(2L, "Child", 10L, CategoryStatus.ACTIVE));
 
         //when
-        CategoryDto dto = categoryService.create(new CategoryCreateUpdateDto("Child", 10L));
+        CategoryDto dto = categoryService.create(new CategoryCreateUpdateDto("Child", 10L, null));
 
         //then
         assertThat(dto.id()).isEqualTo(2L);
@@ -66,7 +73,7 @@ class CategoryServiceTest {
 
         //when
         //then
-        assertThatThrownBy(() -> categoryService.create(new CategoryCreateUpdateDto("x", 99L)))
+        assertThatThrownBy(() -> categoryService.create(new CategoryCreateUpdateDto("x", 99L, null)))
                 .isInstanceOf(NotFoundException.class);
     }
 
@@ -83,7 +90,7 @@ class CategoryServiceTest {
 
         //when
         //then
-        assertThatThrownBy(() -> categoryService.create(new CategoryCreateUpdateDto("x", 10L)))
+        assertThatThrownBy(() -> categoryService.create(new CategoryCreateUpdateDto("x", 10L, null)))
                 .isInstanceOf(ApiException.class)
                 .hasMessageContaining("только корневую категорию");
     }
@@ -97,7 +104,7 @@ class CategoryServiceTest {
 
         //when
         //then
-        assertThatThrownBy(() -> categoryService.create(new CategoryCreateUpdateDto("x", 10L)))
+        assertThatThrownBy(() -> categoryService.create(new CategoryCreateUpdateDto("x", 10L, null)))
                 .isInstanceOf(ApiException.class)
                 .hasMessageContaining("не может быть родителем самой себе");
     }
@@ -112,7 +119,7 @@ class CategoryServiceTest {
 
         //when
         //then
-        assertThatThrownBy(() -> categoryService.update(1L, new CategoryCreateUpdateDto("N", 88L)))
+        assertThatThrownBy(() -> categoryService.update(1L, new CategoryCreateUpdateDto("N", 88L, null)))
                 .isInstanceOf(NotFoundException.class);
     }
 
@@ -125,7 +132,7 @@ class CategoryServiceTest {
 
         //when
         //then
-        assertThatThrownBy(() -> categoryService.update(1L, new CategoryCreateUpdateDto("N", 1L)))
+        assertThatThrownBy(() -> categoryService.update(1L, new CategoryCreateUpdateDto("N", 1L, null)))
                 .isInstanceOf(ApiException.class)
                 .hasMessageContaining("не может быть родителем самой себе");
     }
@@ -142,24 +149,45 @@ class CategoryServiceTest {
 
         //when
         //then
-        assertThatThrownBy(() -> categoryService.update(1L, new CategoryCreateUpdateDto("N", 88L)))
+        assertThatThrownBy(() -> categoryService.update(1L, new CategoryCreateUpdateDto("N", 88L, null)))
                 .isInstanceOf(ApiException.class)
                 .hasMessageContaining("только корневую категорию");
     }
 
     @Test
-    @DisplayName("update throws ApiException when trying to remove parent from subcategory")
-    void givenSubcategoryAndNullParentId_whenUpdate_thenThrowsBadRequest() {
+    @DisplayName("update keeps existing parent when parentId is not provided")
+    void givenSubcategoryAndNullParentId_whenUpdate_thenKeepsParent() {
         //given
         Category root = DataUtils.newCategory(10L, "Root");
         Category existing = DataUtils.newCategory(1L, "Old", root);
         given(categoryRepository.findById(1L)).willReturn(Optional.of(existing));
+        given(categoryRepository.save(existing)).willReturn(existing);
+        given(categoryMapper.toDto(existing)).willReturn(new CategoryDto(1L, "New", 10L, CategoryStatus.ACTIVE));
 
         //when
+        CategoryDto result = categoryService.update(1L, new CategoryCreateUpdateDto("New", null, null));
+
         //then
-        assertThatThrownBy(() -> categoryService.update(1L, new CategoryCreateUpdateDto("New", null)))
-                .isInstanceOf(ApiException.class)
-                .hasMessageContaining("Нельзя сделать подкатегорию корневой");
+        assertThat(existing.getParent()).isEqualTo(root);
+        assertThat(result.parentId()).isEqualTo(10L);
+    }
+
+    @Test
+    @DisplayName("update changes category status when status is provided")
+    void givenStatusInUpdateRequest_whenUpdate_thenChangesStatus() {
+        //given
+        Category existing = DataUtils.newCategory(1L, "Old");
+        existing.setStatus(CategoryStatus.DISABLED_FOR_NEW_ADS);
+        given(categoryRepository.findById(1L)).willReturn(Optional.of(existing));
+        given(categoryRepository.save(existing)).willReturn(existing);
+        given(categoryMapper.toDto(existing)).willReturn(new CategoryDto(1L, "New", null, CategoryStatus.ACTIVE));
+
+        //when
+        CategoryDto result = categoryService.update(1L, new CategoryCreateUpdateDto("New", null, CategoryStatus.ACTIVE));
+
+        //then
+        assertThat(existing.getStatus()).isEqualTo(CategoryStatus.ACTIVE);
+        assertThat(result.status()).isEqualTo(CategoryStatus.ACTIVE);
     }
 
     @Test
@@ -167,14 +195,28 @@ class CategoryServiceTest {
     void givenCategory_whenGetById_thenReturnsDto() {
         //given
         Category cat = DataUtils.newCategory(3L, "C");
-        given(categoryRepository.findById(3L)).willReturn(Optional.of(cat));
-        given(categoryMapper.toDto(cat)).willReturn(new CategoryDto(3L, "C", null));
+        given(resourceOwnershipService.isCurrentUserAdmin()).willReturn(false);
+        given(categoryRepository.findByIdAndStatus(3L, CategoryStatus.ACTIVE)).willReturn(Optional.of(cat));
+        given(categoryMapper.toDto(cat)).willReturn(new CategoryDto(3L, "C", null, CategoryStatus.ACTIVE));
 
         //when
         CategoryDto dto = categoryService.getById(3L);
 
         //then
         assertThat(dto.name()).isEqualTo("C");
+    }
+
+    @Test
+    @DisplayName("getById throws NotFoundException for non-admin when category is inactive")
+    void givenInactiveCategoryAndNonAdmin_whenGetById_thenThrowsNotFound() {
+        //given
+        given(resourceOwnershipService.isCurrentUserAdmin()).willReturn(false);
+        given(categoryRepository.findByIdAndStatus(3L, CategoryStatus.ACTIVE)).willReturn(Optional.empty());
+
+        //when
+        //then
+        assertThatThrownBy(() -> categoryService.getById(3L))
+                .isInstanceOf(NotFoundException.class);
     }
 
     @Test
@@ -194,8 +236,9 @@ class CategoryServiceTest {
     void givenRootCategories_whenGetAllParentCats_thenMapsFromRepository() {
         //given
         List<Category> list = List.of(DataUtils.newRootCategory("Root"));
-        given(categoryRepository.findByParentIsNull()).willReturn(list);
-        given(categoryMapper.toListDto(list)).willReturn(List.of(new CategoryDto(1L, "Root", null)));
+        given(resourceOwnershipService.isCurrentUserAdmin()).willReturn(false);
+        given(categoryRepository.findByParentIsNullAndStatus(CategoryStatus.ACTIVE)).willReturn(list);
+        given(categoryMapper.toListDto(list)).willReturn(List.of(new CategoryDto(1L, "Root", null, CategoryStatus.ACTIVE)));
 
         //when
         List<CategoryDto> result = categoryService.getAllParentCats();
@@ -209,8 +252,9 @@ class CategoryServiceTest {
     void givenParentId_whenGetAllSubcatsByParentId_thenReturnsChildren() {
         //given
         List<Category> list = List.of(DataUtils.newCategory(2L, "Sub"));
-        given(categoryRepository.findByParentId(5L)).willReturn(list);
-        given(categoryMapper.toListDto(list)).willReturn(List.of(new CategoryDto(2L, "Sub", 5L)));
+        given(resourceOwnershipService.isCurrentUserAdmin()).willReturn(false);
+        given(categoryRepository.findByParentIdAndStatus(5L, CategoryStatus.ACTIVE)).willReturn(list);
+        given(categoryMapper.toListDto(list)).willReturn(List.of(new CategoryDto(2L, "Sub", 5L, CategoryStatus.ACTIVE)));
 
         //when
         List<CategoryDto> result = categoryService.getAllSubcatsByParentId(5L);
@@ -224,7 +268,9 @@ class CategoryServiceTest {
     void givenCategory_whenDeleteById_thenDeletesById() {
         //given
         Category cat = DataUtils.newCategory(7L, "ToDelete");
+        cat.setStatus(CategoryStatus.ACTIVE);
         given(categoryRepository.findById(7L)).willReturn(Optional.of(cat));
+        given(adRepository.countByCategoryIdIn(List.of(7L))).willReturn(0L);
 
         //when
         categoryService.deleteById(7L);
@@ -232,4 +278,48 @@ class CategoryServiceTest {
         //then
         verify(categoryRepository).deleteById(7L);
     }
+
+    @Test
+    @DisplayName("deleteById throws conflict when category has linked ads")
+    void givenCategoryWithAds_whenDeleteById_thenThrowsConflict() {
+        //given
+        Category cat = DataUtils.newCategory(7L, "ToDelete");
+        cat.setStatus(CategoryStatus.ACTIVE);
+        given(categoryRepository.findById(7L)).willReturn(Optional.of(cat));
+        given(adRepository.countByCategoryIdIn(List.of(7L))).willReturn(3L);
+
+        //when
+        //then
+        assertThatThrownBy(() -> categoryService.deleteById(7L))
+                .isInstanceOf(ApiException.class)
+                .hasMessageContaining("Нельзя удалить категорию");
+    }
+
+    @Test
+    @DisplayName("changeAndDelete moves ads and deletes source subcategory")
+    void givenSubcategoryAndTarget_whenChangeAndDelete_thenMovesAndDeletes() {
+        //given
+        Category source = DataUtils.newCategory(3L, "Phones");
+        source.setStatus(CategoryStatus.ACTIVE);
+        Category parent = DataUtils.newCategory(1L, "Electronics");
+        source.setParent(parent);
+
+        Category target = DataUtils.newCategory(4L, "Laptops");
+        target.setStatus(CategoryStatus.ACTIVE);
+        target.setParent(parent);
+
+        given(categoryRepository.findById(3L)).willReturn(Optional.of(source));
+        given(categoryRepository.findById(4L)).willReturn(Optional.of(target));
+        given(adRepository.reassignCategories(4L, 3L)).willReturn(8);
+
+        //when
+        CategoryChangeAndDeleteResultDto result = categoryService.changeAndDelete(3L, 4L);
+
+        //then
+        assertThat(result.deletedSubcategoryId()).isEqualTo(3L);
+        assertThat(result.targetSubcategoryId()).isEqualTo(4L);
+        assertThat(result.movedAdsCount()).isEqualTo(8);
+        verify(categoryRepository).deleteById(3L);
+    }
+
 }

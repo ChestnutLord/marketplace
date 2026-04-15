@@ -3,6 +3,8 @@ package com.dimidev.marketplace.rest;
 import com.dimidev.marketplace.controller.CategoryController;
 import com.dimidev.marketplace.dto.category.CategoryCreateUpdateDto;
 import com.dimidev.marketplace.dto.category.CategoryDto;
+import com.dimidev.marketplace.dto.category.CategoryChangeAndDeleteResultDto;
+import com.dimidev.marketplace.model.CategoryStatus;
 import com.dimidev.marketplace.service.CategoryService;
 import com.dimidev.marketplace.service.UserProvisioningService;
 import tools.jackson.databind.ObjectMapper;
@@ -44,8 +46,8 @@ class CategoryControllerTest {
     @DisplayName("create returns created category dto")
     void givenCreateRequest_whenCreate_thenReturnsCreatedCategory() throws Exception {
         //given
-        CategoryCreateUpdateDto request = new CategoryCreateUpdateDto("Phones", 1L);
-        CategoryDto expected = new CategoryDto(10L, "Phones", 1L);
+        CategoryCreateUpdateDto request = new CategoryCreateUpdateDto("Phones", 1L, null);
+        CategoryDto expected = new CategoryDto(10L, "Phones", 1L, CategoryStatus.ACTIVE);
         given(categoryService.create(request)).willReturn(expected);
 
         //when
@@ -65,8 +67,8 @@ class CategoryControllerTest {
     @DisplayName("update returns updated category dto")
     void givenUpdateRequest_whenUpdate_thenReturnsUpdatedCategory() throws Exception {
         //given
-        CategoryCreateUpdateDto request = new CategoryCreateUpdateDto("Laptops", 1L);
-        CategoryDto expected = new CategoryDto(2L, "Laptops", 1L);
+        CategoryCreateUpdateDto request = new CategoryCreateUpdateDto("Laptops", 1L, CategoryStatus.ACTIVE);
+        CategoryDto expected = new CategoryDto(2L, "Laptops", 1L, CategoryStatus.ACTIVE);
         given(categoryService.update(2L, request)).willReturn(expected);
 
         //when
@@ -86,7 +88,7 @@ class CategoryControllerTest {
     @DisplayName("getById returns category dto")
     void givenCategoryId_whenGetById_thenReturnsCategory() throws Exception {
         //given
-        CategoryDto expected = new CategoryDto(3L, "Books", null);
+        CategoryDto expected = new CategoryDto(3L, "Books", null, CategoryStatus.ACTIVE);
         given(categoryService.getById(3L)).willReturn(expected);
 
         //when
@@ -103,7 +105,7 @@ class CategoryControllerTest {
     @DisplayName("getAllParentCats returns parent categories")
     void givenRequest_whenGetAllParentCats_thenReturnsCategories() throws Exception {
         //given
-        List<CategoryDto> expected = List.of(new CategoryDto(1L, "Electronics", null));
+        List<CategoryDto> expected = List.of(new CategoryDto(1L, "Electronics", null, CategoryStatus.ACTIVE));
         given(categoryService.getAllParentCats()).willReturn(expected);
 
         //when
@@ -120,7 +122,7 @@ class CategoryControllerTest {
     @DisplayName("getAllSubcatsByParentId returns subcategories")
     void givenParentId_whenGetAllSubcatsByParentId_thenReturnsSubcategories() throws Exception {
         //given
-        List<CategoryDto> expected = List.of(new CategoryDto(4L, "Smartphones", 1L));
+        List<CategoryDto> expected = List.of(new CategoryDto(4L, "Smartphones", 1L, CategoryStatus.ACTIVE));
         given(categoryService.getAllSubcatsByParentId(1L)).willReturn(expected);
 
         //when
@@ -146,4 +148,25 @@ class CategoryControllerTest {
         result.andExpect(status().isOk());
         verify(categoryService).deleteById(5L);
     }
+
+    @Test
+    @DisplayName("changeAndDelete returns moved ads count and deleted subcategory id")
+    void givenChangeAndDeleteRequest_whenChangeAndDelete_thenReturnsResult() throws Exception {
+        //given
+        CategoryChangeAndDeleteResultDto expected = new CategoryChangeAndDeleteResultDto(5L, 7L, 12);
+        given(categoryService.changeAndDelete(5L, 7L)).willReturn(expected);
+
+        //when
+        var result = mockMvc.perform(post("/api/categories/change-and-delete")
+                .param("sourceSubcategoryId", "5")
+                .param("targetSubcategoryId", "7"));
+
+        //then
+        result.andExpect(status().isOk())
+                .andExpect(jsonPath("$.deletedSubcategoryId").value(5))
+                .andExpect(jsonPath("$.targetSubcategoryId").value(7))
+                .andExpect(jsonPath("$.movedAdsCount").value(12));
+        verify(categoryService).changeAndDelete(5L, 7L);
+    }
+
 }

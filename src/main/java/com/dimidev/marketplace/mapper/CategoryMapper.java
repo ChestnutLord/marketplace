@@ -14,6 +14,7 @@ public interface CategoryMapper {
 
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "parent", ignore = true)
+    @Mapping(target = "status", ignore = true)
     Category toModel(CategoryCreateUpdateDto dto);
 
     @Mapping(target = "parentId", source = "parent.id")

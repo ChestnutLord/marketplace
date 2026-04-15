@@ -2,11 +2,13 @@ package com.dimidev.marketplace.controller.api;
 
 import com.dimidev.marketplace.dto.category.CategoryCreateUpdateDto;
 import com.dimidev.marketplace.dto.category.CategoryDto;
+import com.dimidev.marketplace.dto.category.CategoryChangeAndDeleteResultDto;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.Positive;
 
 import java.util.List;
 
@@ -30,4 +32,8 @@ public interface CategoryApi {
 
     @Operation(summary = "Удалить категорию по id")
     void deleteById(@Min(1) Long id);
+
+    @Operation(summary = "Перенести объявления с подкатегории на другую и удалить исходную подкатегорию")
+    CategoryChangeAndDeleteResultDto changeAndDelete(@Positive Long sourceSubcategoryId,
+                                                     @Positive Long targetSubcategoryId);
 }

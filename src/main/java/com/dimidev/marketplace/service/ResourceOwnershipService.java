@@ -50,6 +50,11 @@ public class ResourceOwnershipService {
         return false;
     }
 
+    public boolean isCurrentUserAdmin() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        return isCurrentUserAdmin(authentication);
+    }
+
     public boolean isOwnerOfUser(User user, Authentication authentication) { // todo: зачем этот метод? почему такое не везде используется
         if (isCurrentUserAdmin(authentication)) {
             return true;

@@ -3,6 +3,7 @@ package com.dimidev.marketplace.repository;
 import com.dimidev.marketplace.model.Ad;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -36,4 +37,12 @@ public interface AdRepository extends JpaRepository<Ad, Long>, JpaSpecificationE
     void deleteAllByAuthorId(Long id);
 
     boolean existsByIdAndAuthor_KeycloakSub(Long id, String keycloakSub);
+
+    long countByCategoryIdIn(List<Long> categoryIds);
+
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Query(value = "UPDATE ads SET category_id = :targetCategoryId WHERE category_id = :sourceCategoryId",
+            nativeQuery = true)
+    int reassignCategories(@Param("targetCategoryId") Long targetCategoryId,
+                           @Param("sourceCategoryId") Long sourceCategoryId);
 }

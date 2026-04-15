@@ -2,6 +2,7 @@ package com.dimidev.marketplace.util;
 
 import com.dimidev.marketplace.model.Ad;
 import com.dimidev.marketplace.model.Category;
+import com.dimidev.marketplace.model.CategoryStatus;
 import com.dimidev.marketplace.model.Comment;
 import com.dimidev.marketplace.model.Condition;
 import com.dimidev.marketplace.model.Image;
@@ -39,12 +40,14 @@ public final class DataUtils {
     public static Category newRootCategory(String name) {
         Category category = new Category();
         category.setName(name);
+        category.setStatus(CategoryStatus.ACTIVE);
         return category;
     }
 
     public static Category newChildCategory(String name, Category parent) {
         Category category = new Category();
         category.setName(name);
+        category.setStatus(CategoryStatus.ACTIVE);
         category.setParent(parent);
         return category;
     }
@@ -53,6 +56,7 @@ public final class DataUtils {
         Category category = new Category();
         category.setId(id);
         category.setName(name);
+        category.setStatus(CategoryStatus.ACTIVE);
         return category;
     }
 
