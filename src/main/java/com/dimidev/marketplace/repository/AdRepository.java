@@ -40,6 +40,8 @@ public interface AdRepository extends JpaRepository<Ad, Long>, JpaSpecificationE
 
     long countByCategoryIdIn(List<Long> categoryIds);
 
+    List<Ad> findAllByCategoryId(Long categoryId);
+
     @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Query(value = "UPDATE ads SET category_id = :targetCategoryId WHERE category_id = :sourceCategoryId",
             nativeQuery = true)

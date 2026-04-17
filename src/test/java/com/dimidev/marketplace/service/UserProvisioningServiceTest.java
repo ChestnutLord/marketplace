@@ -29,6 +29,9 @@ class UserProvisioningServiceTest {
     @Mock
     private UserRepository userRepository;
 
+    @Mock
+    private OutboxService outboxService;
+
     @InjectMocks
     private UserProvisioningService userProvisioningService;
 

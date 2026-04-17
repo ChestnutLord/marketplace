@@ -2,6 +2,7 @@ package com.dimidev.marketplace.service;
 
 import com.dimidev.marketplace.dto.comment.CommentCreateUpdateDto;
 import com.dimidev.marketplace.dto.comment.CommentDto;
+import com.dimidev.marketplace.event.CommentReplyCreatedEvent;
 import com.dimidev.marketplace.exception.ApiException;
 import com.dimidev.marketplace.exception.NotFoundException;
 import com.dimidev.marketplace.mapper.CommentMapper;
@@ -26,6 +27,7 @@ public class CommentService {
     private final AdService adService;
     private final CurrentUserService currentUserService;
     private final ResourceOwnershipService resourceOwnershipService;
+    private final OutboxService outboxService;
 
     @Transactional
     public CommentDto create(Long adId, CommentCreateUpdateDto dto) {
@@ -47,6 +49,20 @@ public class CommentService {
         comment.setText(dto.text().trim());
         comment.setParent(parent);
         Comment saved = commentRepository.save(comment);
+        if (parent != null && !saved.getAuthor().getId().equals(parent.getAuthor().getId())) {
+            outboxService.saveEvent(
+                    "COMMENT",
+                    String.valueOf(saved.getId()),
+                    "COMMENT_REPLY_CREATED",
+                    new CommentReplyCreatedEvent(
+                            saved.getId(),
+                            adId,
+                            saved.getAuthor().getId(),
+                            parent.getAuthor().getId(),
+                            saved.getText()
+                    )
+            );
+        }
         log.info("comment created: commentId={} adId={} parentId={}", saved.getId(), adId, parentId);
         return commentMapper.toDto(saved);
     }

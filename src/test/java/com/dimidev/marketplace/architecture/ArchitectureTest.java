@@ -25,10 +25,12 @@ class ArchitectureTest {
             .layer("Config").definedBy("..config..")
             .layer("Service").definedBy("..service..")
             .layer("Repository").definedBy("..repository..")
+            .layer("Notification").definedBy("..notification..")
             .whereLayer("Controller").mayNotBeAccessedByAnyLayer()
             .whereLayer("Config").mayOnlyBeAccessedByLayers("Service", "Config")
-            .whereLayer("Service").mayOnlyBeAccessedByLayers("Controller", "Service", "Config")
-            .whereLayer("Repository").mayOnlyBeAccessedByLayers("Service");
+            .whereLayer("Service").mayOnlyBeAccessedByLayers("Controller", "Service", "Config", "Notification")
+            .whereLayer("Repository").mayOnlyBeAccessedByLayers("Service")
+            .whereLayer("Notification").mayNotBeAccessedByAnyLayer();
 
     @ArchTest
     static final ArchRule controllers_should_be_rest_controllers =

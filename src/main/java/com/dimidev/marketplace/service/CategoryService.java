@@ -2,11 +2,13 @@ package com.dimidev.marketplace.service;
 
 import com.dimidev.marketplace.dto.category.CategoryCreateUpdateDto;
 import com.dimidev.marketplace.dto.category.CategoryDto;
+import com.dimidev.marketplace.event.AdCategoryChangedEvent;
 import com.dimidev.marketplace.exception.ApiException;
 import com.dimidev.marketplace.exception.NotFoundException;
 import com.dimidev.marketplace.mapper.CategoryMapper;
 import com.dimidev.marketplace.model.Category;
 import com.dimidev.marketplace.model.CategoryStatus;
+import com.dimidev.marketplace.model.Ad;
 import com.dimidev.marketplace.dto.category.CategoryChangeAndDeleteResultDto;
 import com.dimidev.marketplace.repository.AdRepository;
 import com.dimidev.marketplace.repository.CategoryRepository;
@@ -28,6 +30,7 @@ public class CategoryService {
     private final CategoryRepository categoryRepository;
     private final AdRepository adRepository;
     private final ResourceOwnershipService resourceOwnershipService;
+    private final OutboxService outboxService;
 
     @Transactional
     public CategoryDto create(CategoryCreateUpdateDto dto) {
@@ -104,7 +107,21 @@ public class CategoryService {
                     "Перенос и удаление доступны только для подкатегории");
         }
         Category targetSubcategory = requireActiveSubcategory(sourceSubcategoryId, targetSubcategoryId);
+        List<Ad> affectedAds = adRepository.findAllByCategoryId(source.getId());
         int movedAdsCount = adRepository.reassignCategories(targetSubcategory.getId(), source.getId());
+        for (Ad ad : affectedAds) {
+            outboxService.saveEvent(
+                    "AD",
+                    String.valueOf(ad.getId()),
+                    "AD_CATEGORY_CHANGED",
+                    new AdCategoryChangedEvent(
+                            ad.getId(),
+                            ad.getAuthor().getId(),
+                            source.getId(),
+                            targetSubcategory.getId()
+                    )
+            );
+        }
         categoryRepository.deleteById(sourceSubcategoryId); 
         log.info("category change-and-delete finished: sourceSubcategoryId={} movedAds={} targetSubcategoryId={}",
                 sourceSubcategoryId, movedAdsCount, targetSubcategory.getId());

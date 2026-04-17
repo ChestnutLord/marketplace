@@ -28,6 +28,21 @@ spring:
     enabled: true
     baseline-on-migrate: true
 
+  kafka:
+    bootstrap-servers: kafka-1:9092,kafka-2:9092,kafka-3:9092
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      acks: all
+      properties:
+        delivery.timeout.ms: 20000 # максимальное время на повторы отправки. сколько по времени ждём акнолеждмент от всех инсинк реплик
+        linger.ms: 0
+        request.timeout.ms: 10000 # как долго ждём акноледжмент отправив сообщение. потом таймаут и делаем ритрай
+    consumer:
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      group-id: notification-group
+
   servlet:
     multipart:
       max-file-size: 25MB
@@ -53,4 +68,4 @@ minio:
 app:
   jwt:
     secret: sO?w^X9^1|A-KC?I.<gr2#S6&$:q9P^/0D$C%JbUTp&
-    expiration: 86400000   # 24 часа в миллисекундах
+    expiration: 86400000   # 24 часа в миллисекундах todo зачем это???

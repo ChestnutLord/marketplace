@@ -3,6 +3,7 @@ package com.dimidev.marketplace.service;
 import com.dimidev.marketplace.dto.ad.AdCreateUpdateDto;
 import com.dimidev.marketplace.dto.ad.AdDto;
 import com.dimidev.marketplace.dto.image.ImageDto;
+import com.dimidev.marketplace.event.AdPriceChangedEvent;
 import com.dimidev.marketplace.event.UserDeletedEvent;
 import com.dimidev.marketplace.exception.ImageUploadException;
 import com.dimidev.marketplace.exception.NotFoundException;
@@ -10,6 +11,7 @@ import com.dimidev.marketplace.mapper.AdMapper;
 import com.dimidev.marketplace.model.*;
 import com.dimidev.marketplace.repository.AdImageRepository;
 import com.dimidev.marketplace.repository.AdRepository;
+import com.dimidev.marketplace.repository.FavoriteAdRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.jpa.domain.Specification;
@@ -43,6 +45,8 @@ public class AdService {
     private final StorageService storageService;
     private final AdRepository adRepository;
     private final AdImageRepository adImageRepository;
+    private final FavoriteAdRepository favoriteAdRepository;
+    private final OutboxService outboxService;
 
     @Transactional
     public AdDto create(AdCreateUpdateDto dto, List<MultipartFile> images) {
@@ -81,6 +85,7 @@ public class AdService {
         Category category = categoryService.requireActiveSubcategory(null, dto.categoryId());
         ad.setCategory(category);
         ad.setDescription(dto.description());
+        BigDecimal oldPrice = ad.getPrice();
         ad.setPrice(dto.price());
         ad.setCondition(dto.condition());
         if (!deleteIds.isEmpty()) {
@@ -94,6 +99,19 @@ public class AdService {
             adImages.removeIf(img -> img.getId() != null && deleteIds.contains(img.getId()));
         }
         uploadImages(ad, images);
+        if (oldPrice != null && dto.price() != null && oldPrice.compareTo(dto.price()) != 0) {
+            outboxService.saveEvent(
+                    "AD",
+                    String.valueOf(ad.getId()),
+                    "AD_PRICE_CHANGED",
+                    new AdPriceChangedEvent(
+                            ad.getId(),
+                            oldPrice,
+                            dto.price(),
+                            favoriteAdRepository.findUserIdsByAdId(ad.getId())
+                    )
+            );
+        }
         AdDto result = enrichImageUrls(adMapper.toDto(getEntityById(id)));
         log.info("ad updated: adId={} deletedImages={} uploadedImages={}",
                 id, deleteIds.size(), images != null ? images.size() : 0);
