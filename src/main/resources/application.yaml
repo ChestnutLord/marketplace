@@ -28,6 +28,16 @@ spring:
     enabled: true
     baseline-on-migrate: true
 
+  data:
+    redis:
+      host: ${REDIS_HOST}
+      port: ${REDIS_PORT}
+
+  cache:
+    type: redis
+    redis:
+      time-to-live: ${CATEGORIES_CACHE_TTL}
+
   kafka:
     bootstrap-servers: kafka-1:9092,kafka-2:9092,kafka-3:9092
     producer:
@@ -66,6 +76,8 @@ minio:
   secretKey: ${MINIO_SECRET_KEY}
 
 app:
+  cache:
+    known-sub-ttl: ${KNOWN_SUB_TTL}
   jwt:
     secret: sO?w^X9^1|A-KC?I.<gr2#S6&$:q9P^/0D$C%JbUTp&
     expiration: 86400000   # 24 часа в миллисекундах todo зачем это???

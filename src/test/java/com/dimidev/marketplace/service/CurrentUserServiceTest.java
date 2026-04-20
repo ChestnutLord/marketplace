@@ -4,7 +4,6 @@ import com.dimidev.marketplace.exception.ApiException;
 import com.dimidev.marketplace.model.User;
 import com.dimidev.marketplace.repository.UserRepository;
 import com.dimidev.marketplace.util.DataUtils;
-
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

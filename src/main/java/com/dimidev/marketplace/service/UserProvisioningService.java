@@ -1,5 +1,6 @@
 package com.dimidev.marketplace.service;
 
+import com.dimidev.marketplace.config.TransactionCallbacks;
 import com.dimidev.marketplace.event.UserCreatedEvent;
 import com.dimidev.marketplace.exception.DuplicateResourceException;
 import com.dimidev.marketplace.model.Role;
@@ -7,7 +8,6 @@ import com.dimidev.marketplace.model.User;
 import com.dimidev.marketplace.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -22,18 +22,26 @@ import java.util.List;
 public class UserProvisioningService {
 
     private final UserRepository userRepository;
+    private final KnownKeycloakSubRegistry knownKeycloakSubRegistry;
+    private final TransactionCallbacks transactionCallbacks;
     private final OutboxService outboxService;
 
     @Transactional
-    public User provisionUser(Jwt jwt) {
+    public void provisionUser(Jwt jwt) {
         String sub = requireSubject(jwt);
-        return userRepository.findByKeycloakSub(sub) // todo Кэш?
-                .orElseGet(() -> createNewUser(sub, jwt));
+        if (knownKeycloakSubRegistry.isKnown(sub)) {
+            return;
+        }
+        if (userRepository.findByKeycloakSub(sub).isPresent()) {
+            knownKeycloakSubRegistry.remember(sub);
+            return;
+        }
+        createNewUser(sub, jwt);
     }
 
-    private User createNewUser(String sub, Jwt jwt) {
+    private void createNewUser(String sub, Jwt jwt) {
         ProfileSnapshot snap = ProfileSnapshot.fromJwt(jwt);
-        assertNewUserUnique(sub, snap);
+        assertNewUserUnique(snap);
         User user = new User();
         user.setKeycloakSub(sub);
         user.setFirstName(snap.firstName());
@@ -41,25 +49,18 @@ public class UserProvisioningService {
         user.setEmail(snap.email());
         user.setPhone(snap.phone());
         user.setRole(resolveRoleFromJwt(jwt));
-        try {
-            User saved = userRepository.save(user);
-            outboxService.saveEvent(
-                    "USER",
-                    String.valueOf(saved.getId()),
-                    "USER_CREATED",
-                    new UserCreatedEvent(saved.getId(), saved.getEmail(), saved.getFirstName(), saved.getLastName())
-            );
-            log.info("provisioning user created: userId={} sub={} role={}", saved.getId(), sub, saved.getRole());
-            return saved;
-        } catch (DataIntegrityViolationException ex) {
-            // гонка при первом логине — sub уже в БД
-            log.debug("provisioning concurrent create: sub={} message={}", sub, ex.getMessage());
-            return userRepository.findByKeycloakSub(sub)
-                    .orElseThrow(() -> ex);
-        }
+        User saved = userRepository.save(user);
+        outboxService.saveEvent(
+                "USER",
+                String.valueOf(saved.getId()),
+                "USER_CREATED",
+                new UserCreatedEvent(saved.getId(), saved.getEmail(), saved.getFirstName(), saved.getLastName())
+        );
+        transactionCallbacks.afterCommit(() -> knownKeycloakSubRegistry.remember(sub));
+        log.info("provisioning user created: userId={} sub={} role={}", saved.getId(), sub, saved.getRole());
     }
 
-    private void assertNewUserUnique(String sub, ProfileSnapshot snap) {
+    private void assertNewUserUnique(ProfileSnapshot snap) {
         if (userRepository.existsByEmail(snap.email())) {
             throw new DuplicateResourceException("Пользователь с таким email уже существует");
         }

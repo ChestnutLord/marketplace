@@ -9,12 +9,6 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
-/**
- * Доступ к локальному {@link User} текущего запроса по {@code sub} из {@link Authentication#getName()}.
- * <p>
- * JIT в {@link UserProvisioningService} выполняется при сборке {@link Authentication}; этот сервис
- * подгружает сущность из БД для FK (автор объявления, комментария и т.д.).
- */
 @Service
 @RequiredArgsConstructor
 public class CurrentUserService {
@@ -27,8 +21,11 @@ public class CurrentUserService {
             throw new ApiException(HttpStatus.UNAUTHORIZED, "Требуется аутентификация");
         }
         String sub = authentication.getName();
-        return userRepository.findByKeycloakSub(sub)
-                .orElseThrow(() -> new ApiException(HttpStatus.INTERNAL_SERVER_ERROR,
-                        "Пользователь для sub=" + sub + " не найден после JIT provisioning"));
+        User user = userRepository.findByKeycloakSub(sub).orElse(null);
+        if (user == null) {
+            throw new ApiException(HttpStatus.INTERNAL_SERVER_ERROR,
+                    "Пользователь для sub=" + sub + " не найден после JIT provisioning");
+        }
+        return user;
     }
 }

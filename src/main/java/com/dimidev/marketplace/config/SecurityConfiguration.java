@@ -12,10 +12,6 @@ import org.springframework.security.config.annotation.web.configurers.CsrfConfig
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.web.SecurityFilterChain;
 
-/**
- * Resource Server: JWT от Keycloak. JIT provisioning выполняется в {@link KeycloakJwtAuthenticationConverter}
- * до установки {@link org.springframework.security.core.context.SecurityContext}.
- */
 @Configuration
 @EnableWebSecurity
 @EnableMethodSecurity(prePostEnabled = true, securedEnabled = true)

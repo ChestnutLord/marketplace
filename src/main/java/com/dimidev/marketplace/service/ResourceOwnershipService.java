@@ -14,10 +14,6 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
-/**
- * Проверка владения ресурсами по {@link User#getKeycloakSub()}, совпадающему с {@link Authentication#getName()}
- * (для JWT resource server это claim {@code sub}).
- */
 @Service
 @RequiredArgsConstructor
 public class ResourceOwnershipService {
@@ -27,9 +23,6 @@ public class ResourceOwnershipService {
     private final CommentRepository commentRepository;
     private final UserRepository userRepository;
 
-    /**
-     * Текущий субъект из {@link SecurityContextHolder} — тот же {@code sub}, что в JWT после JIT.
-     */
     public String currentKeycloakSub() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (authentication == null || !authentication.isAuthenticated()) {

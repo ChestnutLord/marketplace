@@ -1,17 +1,19 @@
 package com.dimidev.marketplace.service;
 
+import com.dimidev.marketplace.config.TransactionCallbacks;
 import com.dimidev.marketplace.exception.DuplicateResourceException;
 import com.dimidev.marketplace.model.Role;
 import com.dimidev.marketplace.model.User;
 import com.dimidev.marketplace.repository.UserRepository;
 import com.dimidev.marketplace.util.DataUtils;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.oauth2.jwt.Jwt;
 
 import java.time.Instant;
@@ -22,6 +24,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.lenient;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 
 @ExtendWith(MockitoExtension.class)
 class UserProvisioningServiceTest {
@@ -30,10 +35,24 @@ class UserProvisioningServiceTest {
     private UserRepository userRepository;
 
     @Mock
+    private KnownKeycloakSubRegistry knownKeycloakSubRegistry;
+
+    @Mock
+    private TransactionCallbacks transactionCallbacks;
+
+    @Mock
     private OutboxService outboxService;
 
     @InjectMocks
     private UserProvisioningService userProvisioningService;
+
+    @BeforeEach
+    void stubAfterCommitRunsImmediately() {
+        lenient().doAnswer(inv -> {
+            inv.getArgument(0, Runnable.class).run();
+            return null;
+        }).when(transactionCallbacks).afterCommit(any(Runnable.class));
+    }
 
     private static Jwt jwtWithSub(String sub) {
         Instant now = Instant.now();
@@ -49,19 +68,36 @@ class UserProvisioningServiceTest {
     }
 
     @Test
-    @DisplayName("provisionUser returns existing user when found by Keycloak sub")
-    void givenUserExistsByKeycloakSub_whenProvisionUser_thenReturnsExisting() {
+    @DisplayName("provisionUser does not save when sub is already in Redis set")
+    void givenSubKnownInRegistry_whenProvisionUser_thenSkipsCreate() {
+        //given
+        Jwt jwt = jwtWithSub("same-sub");
+        given(knownKeycloakSubRegistry.isKnown("same-sub")).willReturn(true);
+
+        //when
+        userProvisioningService.provisionUser(jwt);
+
+        //then
+        verify(userRepository, never()).save(any(User.class));
+        verify(userRepository, never()).findByKeycloakSub(any());
+    }
+
+    @Test
+    @DisplayName("provisionUser does not save when user exists in DB but set was cold — repairs set")
+    void givenUserExistsInDbButNotInRegistry_whenProvisionUser_thenRemembersSubAndSkipsCreate() {
         //given
         User existing = DataUtils.newUser("existing@example.com", "same-sub");
         existing.setId(1L);
         Jwt jwt = jwtWithSub("same-sub");
+        given(knownKeycloakSubRegistry.isKnown("same-sub")).willReturn(false);
         given(userRepository.findByKeycloakSub("same-sub")).willReturn(Optional.of(existing));
 
         //when
-        User result = userProvisioningService.provisionUser(jwt);
+        userProvisioningService.provisionUser(jwt);
 
         //then
-        assertThat(result).isSameAs(existing);
+        verify(knownKeycloakSubRegistry).remember("same-sub");
+        verify(userRepository, never()).save(any(User.class));
     }
 
     @Test
@@ -69,6 +105,7 @@ class UserProvisioningServiceTest {
     void givenUnknownSub_whenProvisionUser_thenCreatesUser() {
         //given
         Jwt jwt = jwtWithSub("new-sub");
+        given(knownKeycloakSubRegistry.isKnown("new-sub")).willReturn(false);
         given(userRepository.findByKeycloakSub("new-sub")).willReturn(Optional.empty());
         given(userRepository.existsByEmail("user@example.com")).willReturn(false);
         User saved = DataUtils.newUser("user@example.com", "new-sub");
@@ -76,11 +113,11 @@ class UserProvisioningServiceTest {
         given(userRepository.save(any(User.class))).willReturn(saved);
 
         //when
-        User result = userProvisioningService.provisionUser(jwt);
+        userProvisioningService.provisionUser(jwt);
 
         //then
-        assertThat(result.getId()).isEqualTo(10L);
-        assertThat(result.getKeycloakSub()).isEqualTo("new-sub");
+        verify(userRepository).save(any(User.class));
+        verify(knownKeycloakSubRegistry).remember("new-sub");
     }
 
     @Test
@@ -96,6 +133,7 @@ class UserProvisioningServiceTest {
                 .claim("email", "admin@example.com")
                 .claim("roles", List.of("ROLE_admin"))
                 .build();
+        given(knownKeycloakSubRegistry.isKnown("admin-sub")).willReturn(false);
         given(userRepository.findByKeycloakSub("admin-sub")).willReturn(Optional.empty());
         given(userRepository.existsByEmail(any())).willReturn(false);
         User saved = DataUtils.newUser("admin@example.com", "admin-sub");
@@ -107,10 +145,13 @@ class UserProvisioningServiceTest {
         });
 
         //when
-        User result = userProvisioningService.provisionUser(jwt);
+        userProvisioningService.provisionUser(jwt);
 
         //then
-        assertThat(result.getRole()).isEqualTo(Role.ADMIN);
+        ArgumentCaptor<User> savedCaptor = ArgumentCaptor.forClass(User.class);
+        verify(userRepository).save(savedCaptor.capture());
+        assertThat(savedCaptor.getValue().getRole()).isEqualTo(Role.ADMIN);
+        verify(knownKeycloakSubRegistry).remember("admin-sub");
     }
 
     @Test
@@ -118,6 +159,7 @@ class UserProvisioningServiceTest {
     void givenEmailAlreadyTaken_whenProvisionUser_thenThrowsDuplicateResource() {
         //given
         Jwt jwt = jwtWithSub("s");
+        given(knownKeycloakSubRegistry.isKnown("s")).willReturn(false);
         given(userRepository.findByKeycloakSub("s")).willReturn(Optional.empty());
         given(userRepository.existsByEmail("user@example.com")).willReturn(true);
 
@@ -125,6 +167,7 @@ class UserProvisioningServiceTest {
         //then
         assertThatThrownBy(() -> userProvisioningService.provisionUser(jwt))
                 .isInstanceOf(DuplicateResourceException.class);
+        verify(knownKeycloakSubRegistry, never()).remember(any());
     }
 
     @Test
@@ -140,6 +183,7 @@ class UserProvisioningServiceTest {
                 .claim("email", "unique@example.com")
                 .claim("phone", "+79991234567")
                 .build();
+        given(knownKeycloakSubRegistry.isKnown("s")).willReturn(false);
         given(userRepository.findByKeycloakSub("s")).willReturn(Optional.empty());
         given(userRepository.existsByEmail("unique@example.com")).willReturn(false);
         given(userRepository.existsByPhone("+79991234567")).willReturn(true);
@@ -148,24 +192,7 @@ class UserProvisioningServiceTest {
         //then
         assertThatThrownBy(() -> userProvisioningService.provisionUser(jwt))
                 .isInstanceOf(DuplicateResourceException.class);
-    }
-
-    @Test
-    @DisplayName("provisionUser recovers user after DataIntegrityViolation on concurrent first save")
-    void givenConcurrentInsertConflict_whenProvisionUser_thenRecoversByReloadingUser() {
-        //given
-        Jwt jwt = jwtWithSub("race-sub");
-        given(userRepository.existsByEmail(any())).willReturn(false);
-        User concurrent = DataUtils.newUser("race@example.com", "race-sub");
-        concurrent.setId(20L);
-        given(userRepository.save(any(User.class))).willThrow(new DataIntegrityViolationException("dup"));
-        given(userRepository.findByKeycloakSub("race-sub")).willReturn(Optional.empty(), Optional.of(concurrent));
-
-        //when
-        User result = userProvisioningService.provisionUser(jwt);
-
-        //then
-        assertThat(result.getKeycloakSub()).isEqualTo("race-sub");
+        verify(knownKeycloakSubRegistry, never()).remember(any());
     }
 
     @Test

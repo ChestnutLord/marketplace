@@ -2,6 +2,7 @@ package com.dimidev.marketplace.service;
 
 import com.dimidev.marketplace.dto.category.CategoryCreateUpdateDto;
 import com.dimidev.marketplace.dto.category.CategoryDto;
+import com.dimidev.marketplace.config.CacheNames;
 import com.dimidev.marketplace.event.AdCategoryChangedEvent;
 import com.dimidev.marketplace.exception.ApiException;
 import com.dimidev.marketplace.exception.NotFoundException;
@@ -13,6 +14,8 @@ import com.dimidev.marketplace.dto.category.CategoryChangeAndDeleteResultDto;
 import com.dimidev.marketplace.repository.AdRepository;
 import com.dimidev.marketplace.repository.CategoryRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -25,13 +28,13 @@ import java.util.stream.Stream;
 @RequiredArgsConstructor
 @Slf4j
 public class CategoryService {
-
     private final CategoryMapper categoryMapper;
     private final CategoryRepository categoryRepository;
     private final AdRepository adRepository;
     private final ResourceOwnershipService resourceOwnershipService;
     private final OutboxService outboxService;
 
+    @CacheEvict(cacheNames = CacheNames.CATEGORIES, allEntries = true)
     @Transactional
     public CategoryDto create(CategoryCreateUpdateDto dto) {
         Category category = categoryMapper.toModel(dto);
@@ -42,6 +45,7 @@ public class CategoryService {
         return categoryMapper.toDto(saved);
     }
 
+    @CacheEvict(cacheNames = CacheNames.CATEGORIES, allEntries = true)
     @Transactional
     public CategoryDto update(Long id, CategoryCreateUpdateDto dto) {
         Category category = getEntityById(id);
@@ -71,6 +75,10 @@ public class CategoryService {
                 .orElseThrow(() -> new NotFoundException("Категория с id= " + id + " не найдена"));
     }
 
+    @Cacheable(
+            cacheNames = CacheNames.CATEGORIES,
+            key = "'parents:' + (@resourceOwnershipService.isCurrentUserAdmin() ? 'a' : 'p')"
+    )
     public List<CategoryDto> getAllParentCats() {
         List<Category> categories = resourceOwnershipService.isCurrentUserAdmin()
                 ? categoryRepository.findByParentIsNull()
@@ -78,6 +86,10 @@ public class CategoryService {
         return categoryMapper.toListDto(categories);
     }
 
+    @Cacheable(
+            cacheNames = CacheNames.CATEGORIES,
+            key = "'children:' + (@resourceOwnershipService.isCurrentUserAdmin() ? 'a' : 'p') + ':' + #parentId"
+    )
     public List<CategoryDto> getAllSubcatsByParentId(Long parentId) {
         List<Category> categories = resourceOwnershipService.isCurrentUserAdmin()
                 ? categoryRepository.findByParentId(parentId)
@@ -85,6 +97,7 @@ public class CategoryService {
         return categoryMapper.toListDto(categories);
     }
 
+    @CacheEvict(cacheNames = CacheNames.CATEGORIES, allEntries = true)
     @Transactional
     public void deleteById(Long id) {
         Category category = getEntityById(id);
@@ -99,6 +112,7 @@ public class CategoryService {
     }
 
     // перенос всех объявлений с подкатегории на другую активную подкатегорию и удалить исходную.
+    @CacheEvict(cacheNames = CacheNames.CATEGORIES, allEntries = true)
     @Transactional
     public CategoryChangeAndDeleteResultDto changeAndDelete(Long sourceSubcategoryId, Long targetSubcategoryId) {
         Category source = getEntityById(sourceSubcategoryId);

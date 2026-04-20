@@ -96,10 +96,6 @@ public class StorageService {
         }
     }
 
-    /**
-     * Постоянный публичный URL (path-style): {@code publicUrl/bucket/objectKey}.
-     * Бакет должен разрешать анонимное чтение объектов (см. {@link com.dimidev.marketplace.config.MinioInitializer}).
-     */
     public String getPublicUrl(String fileName) {
         if (fileName == null || fileName.isBlank()) {
             return fileName;

@@ -9,8 +9,10 @@ import com.dimidev.marketplace.exception.NotFoundException;
 import com.dimidev.marketplace.mapper.UserMapper;
 import com.dimidev.marketplace.model.Role;
 import com.dimidev.marketplace.model.User;
+import com.dimidev.marketplace.config.TransactionCallbacks;
 import com.dimidev.marketplace.repository.UserRepository;
 import com.dimidev.marketplace.util.DataUtils;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -29,6 +31,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 
@@ -42,10 +45,22 @@ class UserServiceTest {
     @Mock
     private UserRepository userRepository;
     @Mock
+    private KnownKeycloakSubRegistry knownKeycloakSubRegistry;
+    @Mock
+    private TransactionCallbacks transactionCallbacks;
+    @Mock
     private ApplicationEventPublisher eventPublisher;
 
     @InjectMocks
     private UserService userService;
+
+    @BeforeEach
+    void stubAfterCommitRunsImmediately() {
+        lenient().doAnswer(inv -> {
+            inv.getArgument(0, Runnable.class).run();
+            return null;
+        }).when(transactionCallbacks).afterCommit(any(Runnable.class));
+    }
 
     @Test
     @DisplayName("update throws DuplicateResourceException when email is taken by another user")
@@ -101,6 +116,7 @@ class UserServiceTest {
 
         //then
         assertThat(dto.email()).isEqualTo("e@e.com");
+        verify(knownKeycloakSubRegistry, never()).forget(any());
     }
 
     @Test
@@ -166,6 +182,7 @@ class UserServiceTest {
         ArgumentCaptor<UserDeletedEvent> cap = ArgumentCaptor.forClass(UserDeletedEvent.class);
         verify(eventPublisher).publishEvent(cap.capture());
         assertThat(cap.getValue().userId()).isEqualTo(3L);
+        verify(knownKeycloakSubRegistry).forget(user.getKeycloakSub());
         verify(userRepository).deleteById(3L);
     }
 
@@ -183,6 +200,7 @@ class UserServiceTest {
         //then
         verify(storageService, never()).removeObject(any());
         verify(eventPublisher).publishEvent(any(UserDeletedEvent.class));
+        verify(knownKeycloakSubRegistry).forget(user.getKeycloakSub());
         verify(userRepository).deleteById(3L);
     }
 
@@ -204,6 +222,7 @@ class UserServiceTest {
         //then
         verify(storageService).removeObject("prev.png");
         verify(userRepository).save(user);
+        verify(knownKeycloakSubRegistry, never()).forget(any());
         assertThat(user.getAvatarFileName()).isEqualTo("new.webp");
         assertThat(resp.url()).isEqualTo("http://x/pub");
     }

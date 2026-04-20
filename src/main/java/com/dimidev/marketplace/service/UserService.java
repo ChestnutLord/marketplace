@@ -6,6 +6,7 @@ import com.dimidev.marketplace.dto.user.UserDto;
 import com.dimidev.marketplace.event.UserDeletedEvent;
 import com.dimidev.marketplace.exception.DuplicateResourceException;
 import com.dimidev.marketplace.exception.NotFoundException;
+import com.dimidev.marketplace.config.TransactionCallbacks;
 import com.dimidev.marketplace.mapper.UserMapper;
 import com.dimidev.marketplace.model.User;
 import com.dimidev.marketplace.repository.UserRepository;
@@ -26,6 +27,8 @@ public class UserService {
     private final UserMapper userMapper;
     private final StorageService storageService;
     private final UserRepository userRepository;
+    private final KnownKeycloakSubRegistry knownKeycloakSubRegistry;
+    private final TransactionCallbacks transactionCallbacks;
     private final ApplicationEventPublisher eventPublisher;
 
     @Transactional
@@ -64,11 +67,13 @@ public class UserService {
     @Transactional
     public void deleteById(Long id) {
         User user = getEntityById(id);
+        String keycloakSub = user.getKeycloakSub();
         String avatarFileName = user.getAvatarFileName();
         if (avatarFileName != null && !avatarFileName.isEmpty()) {
             storageService.removeObject(avatarFileName);
         }
         eventPublisher.publishEvent(new UserDeletedEvent(id));
+        transactionCallbacks.afterCommit(() -> knownKeycloakSubRegistry.forget(keycloakSub));
         userRepository.deleteById(id);
         log.info("user deleted: userId={}", id);
     }

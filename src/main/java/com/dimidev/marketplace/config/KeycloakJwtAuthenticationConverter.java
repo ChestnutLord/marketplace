@@ -13,14 +13,6 @@ import org.springframework.stereotype.Component;
 import java.util.Collection;
 import java.util.List;
 
-/**
- * Конвертация JWT в {@link JwtAuthenticationToken}: вычисление прикладной роли из claim {@code roles}
- * и JIT-синхронизация локального пользователя.
- * <p>
- * {@link JwtAuthenticationToken#getName()} остаётся {@link Jwt#getSubject()} — это стабильный {@code sub} Keycloak.
- * Для Spring Security выставляется ровно одна authority: {@code ROLE_ADMIN}, если в claim есть {@code admin}/{@code ROLE_admin},
- * иначе {@code ROLE_USER}.
- */
 @Component
 @RequiredArgsConstructor
 public class KeycloakJwtAuthenticationConverter implements Converter<Jwt, AbstractAuthenticationToken> {
