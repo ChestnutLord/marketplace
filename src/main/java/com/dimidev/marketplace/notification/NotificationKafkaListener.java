@@ -25,7 +25,7 @@ public class NotificationKafkaListener {
     public void onUserEvent(String json) {
         UserCreatedEvent event = read(json, UserCreatedEvent.class);
         log.info("user event received: userId={} email={}", event.userId(), event.email());
-        notificationEmailService.sendEmailStub("USER_CREATED", event);
+        notificationEmailService.sendNotificationEmail("USER_CREATED", event);
     }
 
     @KafkaListener(topics = KafkaTopicsConfig.COMMENT_EVENTS_TOPIC, groupId = "notification-comment-group")
@@ -33,7 +33,7 @@ public class NotificationKafkaListener {
         CommentReplyCreatedEvent event = read(json, CommentReplyCreatedEvent.class);
         log.info("comment reply event received: commentId={} adId={} parentAuthorId={}",
                 event.commentId(), event.adId(), event.parentAuthorId());
-        notificationEmailService.sendEmailStub("COMMENT_REPLY_CREATED", event);
+        notificationEmailService.sendNotificationEmail("COMMENT_REPLY_CREATED", event);
     }
 
     @KafkaListener(topics = KafkaTopicsConfig.AD_PRICE_EVENTS_TOPIC, groupId = "notification-ad-price-group")
@@ -41,7 +41,7 @@ public class NotificationKafkaListener {
         AdPriceChangedEvent event = read(json, AdPriceChangedEvent.class);
         log.info("ad price event received: adId={} oldPrice={} newPrice={}",
                 event.adId(), event.oldPrice(), event.newPrice());
-        notificationEmailService.sendEmailStub("AD_PRICE_CHANGED", event);
+        notificationEmailService.sendNotificationEmail("AD_PRICE_CHANGED", event);
     }
 
     @KafkaListener(topics = KafkaTopicsConfig.AD_CATEGORY_EVENTS_TOPIC, groupId = "notification-ad-category-group")
@@ -49,7 +49,7 @@ public class NotificationKafkaListener {
         AdCategoryChangedEvent event = read(json, AdCategoryChangedEvent.class);
         log.info("ad category event received: adId={} ownerId={} oldCategoryId={} newCategoryId={}",
                 event.adId(), event.ownerId(), event.oldCategoryId(), event.newCategoryId());
-        notificationEmailService.sendEmailStub("AD_CATEGORY_CHANGED", event);
+        notificationEmailService.sendNotificationEmail("AD_CATEGORY_CHANGED", event);
     }
 
     private <T> T read(String json, Class<T> type) {
