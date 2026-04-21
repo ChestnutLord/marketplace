@@ -35,16 +35,14 @@ class CommentRepositoryTest extends AbstractRepositoryIntegrationTest {
 
     @Test
     @DisplayName("findByAdIdOrderByCreatedAtDesc returns newest comments first")
-    void givenCommentsOnAd_whenFindByAdIdOrderByCreatedAtDesc_thenNewestFirst() throws Exception {
+    void givenCommentsOnAd_whenFindByAdIdOrderByCreatedAtDesc_thenNewestFirst() {
         //given
         User user = userRepository.save(getJohnDoeTransient());
         Category category = categoryRepository.save(newRootCategory("Forum"));
         Ad ad = adRepository.save(
                 newAd(user, category, "Item", "описание", BigDecimal.TEN, Condition.NEW, Status.ACTIVE));
-        commentRepository.save(newComment(ad, user, "first"));
-        Thread.sleep(20);
-        commentRepository.save(newComment(ad, user, "second"));
-        Thread.sleep(20);
+        Comment first = commentRepository.save(newComment(ad, user, "first"));
+        Comment second = commentRepository.save(newComment(ad, user, "second"));
         Comment third = commentRepository.save(newComment(ad, user, "third"));
 
         //when
@@ -52,8 +50,8 @@ class CommentRepositoryTest extends AbstractRepositoryIntegrationTest {
 
         //then
         assertThat(list).hasSize(3);
-        assertThat(list.getFirst().getId()).isEqualTo(third.getId());
-        assertThat(list.getFirst().getText()).isEqualTo("third");
+        assertThat(list).extracting(Comment::getId)
+                .containsExactly(third.getId(), second.getId(), first.getId());
     }
 
     @Test

@@ -1,3 +1,5 @@
+import java.time.Duration
+
 plugins {
     id 'java'
     id 'org.springframework.boot' version '4.0.3'
@@ -60,6 +62,7 @@ dependencies {
 
 tasks.named('test') {
     useJUnitPlatform()
+    timeout = Duration.ofMinutes(5)
     finalizedBy jacocoTestReport, jacocoTestCoverageVerification
 }
 
