@@ -23,7 +23,7 @@ import java.util.UUID;
 @Slf4j
 public class StorageService {
 
-    private static final List<String> ALLOWED_CONTENT_TYPES = List.of( // todo осртавить ли это тут?
+    private static final List<String> ALLOWED_CONTENT_TYPES = List.of(
             "image/jpeg",
             "image/png",
             "image/webp"

@@ -750,7 +750,7 @@
       "enabled": true,
       "alwaysDisplayInConsole": true,
       "clientAuthenticatorType": "client-secret",
-      "secret": "**********",
+      "secret": "3RCmY9T7AZ5M3o4GCN57I1Knv2N7Q551",
       "redirectUris": [
         "http://localhost:8080/*",
         "https://oauth.pstmn.io/*"
