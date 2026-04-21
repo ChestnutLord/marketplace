@@ -1,0 +1,2 @@
+ALTER TABLE ads
+DROP COLUMN IF EXISTS expires_at;

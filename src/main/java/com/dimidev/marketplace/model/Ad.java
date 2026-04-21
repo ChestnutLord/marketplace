@@ -52,9 +52,6 @@ public class Ad {
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
-    @Column(name = "expires_at")
-    private LocalDateTime expiresAt;
-
     @OneToMany(mappedBy = "ad")
     @OrderBy("position ASC")
     private List<Image> images;

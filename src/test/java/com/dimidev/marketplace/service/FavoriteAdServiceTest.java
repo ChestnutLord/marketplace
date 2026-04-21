@@ -101,9 +101,9 @@ class FavoriteAdServiceTest {
 
         LocalDateTime now = LocalDateTime.now();
         given(adService.getById(3L)).willReturn(new AdDto(3L, "Bike", 9L, 2L, "desc",
-                BigDecimal.TEN, Condition.USED, Status.ACTIVE, now, now.plusDays(30), null));
+                BigDecimal.TEN, Condition.USED, Status.ACTIVE, now, null));
         given(adService.getById(4L)).willReturn(new AdDto(4L, "Scooter", 9L, 2L, "desc",
-                BigDecimal.ONE, Condition.NEW, Status.INACTIVE, now, now.plusDays(30), null));
+                BigDecimal.ONE, Condition.NEW, Status.INACTIVE, now, null));
 
         //when
         List<AdDto> result = favoriteAdService.getAll(5L);

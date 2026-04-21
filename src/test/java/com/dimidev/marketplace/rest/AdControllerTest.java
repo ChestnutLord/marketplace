@@ -61,7 +61,7 @@ class AdControllerTest {
         MockMultipartFile imagePart = new MockMultipartFile("images", "img1.jpg", "image/jpeg", "img".getBytes());
         LocalDateTime t0 = LocalDateTime.now();
         AdDto expected = new AdDto(1L, "Phone", 2L, 1L, "Good phone", BigDecimal.TEN, Condition.NEW,
-                Status.ACTIVE, t0, t0.plusDays(30), null);
+                Status.ACTIVE, t0, null);
         given(adService.create(request, List.of(imagePart))).willReturn(expected);
 
         //when
@@ -88,7 +88,7 @@ class AdControllerTest {
         List<MultipartFile> images = List.of(imagePart);
         LocalDateTime t1 = LocalDateTime.now();
         AdDto expected = new AdDto(3L, "Phone updated", 2L, 1L, "Great phone", BigDecimal.ONE, Condition.USED,
-                Status.ACTIVE, t1, t1.plusDays(30), null);
+                Status.ACTIVE, t1, null);
         given(adService.update(3L, request, null, images)).willReturn(expected);
 
         //when
@@ -114,7 +114,7 @@ class AdControllerTest {
         //given
         LocalDateTime t2 = LocalDateTime.now();
         AdDto expected = new AdDto(5L, "Camera", 2L, 3L, "Mirrorless", BigDecimal.valueOf(500), Condition.USED,
-                Status.ACTIVE, t2, t2.plusDays(30), null);
+                Status.ACTIVE, t2, null);
         given(adService.getById(5L)).willReturn(expected);
 
         //when
@@ -135,7 +135,7 @@ class AdControllerTest {
         LocalDateTime t3 = LocalDateTime.now();
         List<AdDto> expected = List.of(
                 new AdDto(1L, "Phone", 2L, 1L, "Good", BigDecimal.TEN, Condition.NEW, Status.ACTIVE, t3,
-                        t3.plusDays(30), null));
+                        null));
         given(adService.getAll(categoryIds, BigDecimal.ONE, BigDecimal.TEN, Condition.NEW, "phone")).willReturn(expected);
 
         //when
@@ -161,7 +161,7 @@ class AdControllerTest {
         List<Status> statuses = List.of(Status.ACTIVE, Status.INACTIVE);
         LocalDateTime t4 = LocalDateTime.now();
         List<AdDto> expected = List.of(new AdDto(11L, "Bike", 7L, 4L, "Fast", BigDecimal.valueOf(300),
-                Condition.USED, Status.ACTIVE, t4, t4.plusDays(30), null));
+                Condition.USED, Status.ACTIVE, t4, null));
         given(adService.getAllByUserId(7L, categoryIds, BigDecimal.ONE, BigDecimal.valueOf(1000), Condition.USED, statuses))
                 .willReturn(expected);
 
@@ -199,7 +199,7 @@ class AdControllerTest {
         //given
         LocalDateTime t5 = LocalDateTime.now();
         AdDto expected = new AdDto(9L, "Laptop", 2L, 3L, "Work laptop", BigDecimal.valueOf(700),
-                Condition.USED, Status.INACTIVE, t5, t5.plusDays(30), null);
+                Condition.USED, Status.INACTIVE, t5, null);
         given(adService.deactivateById(9L)).willReturn(expected);
 
         //when

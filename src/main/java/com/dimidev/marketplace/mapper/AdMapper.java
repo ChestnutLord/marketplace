@@ -17,7 +17,6 @@ public interface AdMapper {
     @Mapping(target = "category", ignore = true)
     @Mapping(target = "status", ignore = true)
     @Mapping(target = "createdAt", ignore = true)
-    @Mapping(target = "expiresAt", ignore = true)
     @Mapping(target = "images", ignore = true)
     Ad toModel(AdCreateUpdateDto dto);
 

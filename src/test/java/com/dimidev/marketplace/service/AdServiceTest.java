@@ -73,7 +73,7 @@ class AdServiceTest {
 
     private static AdDto adDtoListMappingStub() {
         LocalDateTime now = LocalDateTime.now();
-        return new AdDto(1L, "t", 2L, 3L, "d", BigDecimal.ONE, Condition.NEW, Status.ACTIVE, now, now, null);
+        return new AdDto(1L, "t", 2L, 3L, "d", BigDecimal.ONE, Condition.NEW, Status.ACTIVE, now, null);
     }
 
     @Test
@@ -92,7 +92,7 @@ class AdServiceTest {
     }
 
     @Test
-    @DisplayName("create saves ad with ACTIVE status and expiry, returns DTO")
+    @DisplayName("create saves ad with ACTIVE status and returns DTO")
     void givenValidCreateRequest_whenCreate_thenSavesActiveAdAndReturnsDto() {
         //given
         AdCreateUpdateDto dto = sampleCreateDto();
@@ -113,7 +113,7 @@ class AdServiceTest {
         });
         LocalDateTime createdAt = LocalDateTime.now();
         AdDto mapped = new AdDto(100L, "Title", 7L, 3L, "Desc", BigDecimal.TEN, Condition.NEW, Status.ACTIVE,
-                createdAt, createdAt.plusDays(30), null);
+                createdAt, null);
         given(adRepository.findById(100L)).willReturn(Optional.of(model));
         given(adMapper.toDto(model)).willReturn(mapped);
 
@@ -123,7 +123,6 @@ class AdServiceTest {
         //then
         assertThat(result.id()).isEqualTo(100L);
         assertThat(model.getStatus()).isEqualTo(Status.ACTIVE);
-        assertThat(model.getExpiresAt()).isNotNull();
     }
 
     @Test
@@ -166,7 +165,7 @@ class AdServiceTest {
         ad.setId(1L);
         given(adRepository.findById(1L)).willReturn(Optional.of(ad));
         LocalDateTime now = LocalDateTime.now();
-        AdDto raw = new AdDto(1L, "t", 2L, 3L, "d", BigDecimal.ONE, Condition.USED, Status.ACTIVE, now, now,
+        AdDto raw = new AdDto(1L, "t", 2L, 3L, "d", BigDecimal.ONE, Condition.USED, Status.ACTIVE, now,
                 List.of(new ImageDto(9L, "k.jpg", null, 0)));
         given(adMapper.toDto(ad)).willReturn(raw);
         given(storageService.getPublicUrl("k.jpg")).willReturn("http://pub/k.jpg");
@@ -308,7 +307,7 @@ class AdServiceTest {
         given(adRepository.findById(10L)).willReturn(Optional.of(ad));
         willDoNothing().given(resourceOwnershipService).requireOwnerOfAd(ad);
         LocalDateTime now = LocalDateTime.now();
-        AdDto mapped = new AdDto(10L, "t", 2L, 3L, "d", BigDecimal.ONE, Condition.NEW, Status.INACTIVE, now, now, null);
+        AdDto mapped = new AdDto(10L, "t", 2L, 3L, "d", BigDecimal.ONE, Condition.NEW, Status.INACTIVE, now, null);
         given(adMapper.toDto(ad)).willReturn(mapped);
 
         //when

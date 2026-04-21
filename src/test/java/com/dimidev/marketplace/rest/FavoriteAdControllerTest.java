@@ -63,9 +63,9 @@ class FavoriteAdControllerTest {
         LocalDateTime now = LocalDateTime.now();
         List<AdDto> expected = List.of(
                 new AdDto(11L, "Bike", 5L, 2L, "Fast bike", BigDecimal.valueOf(300),
-                        Condition.USED, Status.INACTIVE, now, now.plusDays(30), null),
+                        Condition.USED, Status.INACTIVE, now, null),
                 new AdDto(4L, "Phone", 6L, 3L, "Good phone", BigDecimal.valueOf(100),
-                        Condition.NEW, Status.ACTIVE, now.minusDays(1), now.plusDays(20), null)
+                        Condition.NEW, Status.ACTIVE, now.minusDays(1), null)
         );
         given(favoriteAdService.getAll(7L)).willReturn(expected);
 

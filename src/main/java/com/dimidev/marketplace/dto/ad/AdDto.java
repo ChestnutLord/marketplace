@@ -18,7 +18,6 @@ public record AdDto(
         Condition condition,
         Status status,
         LocalDateTime createdAt,
-        LocalDateTime expiresAt,
         List<ImageDto> images
 ) {
 }

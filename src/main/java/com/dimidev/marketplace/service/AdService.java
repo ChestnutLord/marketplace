@@ -25,7 +25,6 @@ import org.springframework.transaction.event.TransactionalEventListener;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -59,7 +58,6 @@ public class AdService {
         Category category = categoryService.requireActiveSubcategory(null, dto.categoryId());
         ad.setCategory(category);
         ad.setStatus(Status.ACTIVE);
-        ad.setExpiresAt(LocalDateTime.now().plusDays(30));
         ad = adRepository.save(ad);
         outboxService.saveEvent(
                 "USER",
@@ -267,7 +265,6 @@ public class AdService {
                 dto.condition(),
                 dto.status(),
                 dto.createdAt(),
-                dto.expiresAt(),
                 imagesWithUrls
         );
     }
