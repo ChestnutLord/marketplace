@@ -299,8 +299,8 @@ class AdServiceTest {
     }
 
     @Test
-    @DisplayName("deactivateById sets INACTIVE for owner ad and returns dto")
-    void givenOwnerAd_whenDeactivateById_thenSetsInactiveAndReturnsMappedDto() {
+    @DisplayName("updateStatus sets requested status for owner ad and returns dto")
+    void givenOwnerAdAndAllowedStatus_whenUpdateStatus_thenSetsStatusAndReturnsMappedDto() {
         //given
         Ad ad = DataUtils.newAd(null, null, "t", "d", BigDecimal.ONE, Condition.NEW, Status.ACTIVE);
         ad.setId(10L);
@@ -311,7 +311,7 @@ class AdServiceTest {
         given(adMapper.toDto(ad)).willReturn(mapped);
 
         //when
-        AdDto result = adService.deactivateById(10L);
+        AdDto result = adService.updateStatus(10L, Status.INACTIVE);
 
         //then
         assertThat(ad.getStatus()).isEqualTo(Status.INACTIVE);

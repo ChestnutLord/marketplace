@@ -3,6 +3,7 @@ package com.dimidev.marketplace.controller;
 import com.dimidev.marketplace.controller.api.AdApi;
 import com.dimidev.marketplace.dto.ad.AdCreateUpdateDto;
 import com.dimidev.marketplace.dto.ad.AdDto;
+import com.dimidev.marketplace.dto.ad.AdStatusUpdateDto;
 import com.dimidev.marketplace.model.Condition;
 import com.dimidev.marketplace.model.Status;
 import com.dimidev.marketplace.service.AdService;
@@ -77,9 +78,9 @@ public class AdController implements AdApi {
     }
 
     @Override
-    @PatchMapping("/{id}/inactive")
+    @PatchMapping("/{id}/status")
     @PreAuthorize("@resourceOwnershipService.isOwnerOfAd(#id, authentication.name)")
-    public AdDto deactivateById(@PathVariable Long id) {
-        return adService.deactivateById(id);
+    public AdDto patchStatus(@PathVariable Long id, @RequestBody AdStatusUpdateDto dto) {
+        return adService.updateStatus(id, dto.status());
     }
 }

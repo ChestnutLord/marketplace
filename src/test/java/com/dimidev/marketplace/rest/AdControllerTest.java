@@ -3,6 +3,7 @@ package com.dimidev.marketplace.rest;
 import com.dimidev.marketplace.controller.AdController;
 import com.dimidev.marketplace.dto.ad.AdCreateUpdateDto;
 import com.dimidev.marketplace.dto.ad.AdDto;
+import com.dimidev.marketplace.dto.ad.AdStatusUpdateDto;
 import com.dimidev.marketplace.model.Condition;
 import com.dimidev.marketplace.model.Status;
 import com.dimidev.marketplace.service.AdService;
@@ -194,21 +195,24 @@ class AdControllerTest {
     }
 
     @Test
-    @DisplayName("deactivateById returns updated ad dto with INACTIVE status")
-    void givenAdId_whenDeactivateById_thenReturnsInactiveAd() throws Exception {
+    @DisplayName("patchStatus returns updated ad dto with requested status")
+    void givenAdIdAndStatus_whenPatchStatus_thenReturnsUpdatedAd() throws Exception {
         //given
+        AdStatusUpdateDto request = new AdStatusUpdateDto(Status.INACTIVE);
         LocalDateTime t5 = LocalDateTime.now();
         AdDto expected = new AdDto(9L, "Laptop", 2L, 3L, "Work laptop", BigDecimal.valueOf(700),
                 Condition.USED, Status.INACTIVE, t5, null);
-        given(adService.deactivateById(9L)).willReturn(expected);
+        given(adService.updateStatus(9L, Status.INACTIVE)).willReturn(expected);
 
         //when
-        var result = mockMvc.perform(patch("/api/ads/{id}/inactive", 9L));
+        var result = mockMvc.perform(patch("/api/ads/{id}/status", 9L)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(request)));
 
         //then
         result.andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(9))
                 .andExpect(jsonPath("$.status").value("INACTIVE"));
-        verify(adService).deactivateById(9L);
+        verify(adService).updateStatus(9L, Status.INACTIVE);
     }
 }

@@ -2,6 +2,7 @@ package com.dimidev.marketplace.controller.api;
 
 import com.dimidev.marketplace.dto.ad.AdCreateUpdateDto;
 import com.dimidev.marketplace.dto.ad.AdDto;
+import com.dimidev.marketplace.dto.ad.AdStatusUpdateDto;
 import com.dimidev.marketplace.model.Condition;
 import com.dimidev.marketplace.model.Status;
 import io.swagger.v3.oas.annotations.Operation;
@@ -61,6 +62,6 @@ public interface AdApi {
     @Operation(summary = "Удалить объявление по id")
     void deleteById(@Min(1) Long id);
 
-    @Operation(summary = "Деактивировать объявление по id")
-    AdDto deactivateById(@Min(1) Long id);
+    @Operation(summary = "Изменить статус объявления по id")
+    AdDto patchStatus(@Min(1) Long id, @Valid AdStatusUpdateDto dto);
 }

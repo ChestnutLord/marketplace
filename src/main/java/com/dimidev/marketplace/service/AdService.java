@@ -6,6 +6,7 @@ import com.dimidev.marketplace.dto.image.ImageDto;
 import com.dimidev.marketplace.event.AdPriceChangedEvent;
 import com.dimidev.marketplace.event.UserPointsAwardedEvent;
 import com.dimidev.marketplace.event.UserDeletedEvent;
+import com.dimidev.marketplace.exception.ApiException;
 import com.dimidev.marketplace.exception.ImageUploadException;
 import com.dimidev.marketplace.exception.NotFoundException;
 import com.dimidev.marketplace.mapper.AdMapper;
@@ -16,6 +17,7 @@ import com.dimidev.marketplace.repository.FavoriteAdRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.jpa.domain.Specification;
+import org.springframework.http.HttpStatus;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -187,11 +189,15 @@ public class AdService {
     }
 
     @Transactional
-    public AdDto deactivateById(Long id) {
+    public AdDto updateStatus(Long id, Status status) {
         Ad ad = getEntityById(id);
         resourceOwnershipService.requireOwnerOfAd(ad);
-        ad.setStatus(Status.INACTIVE);
-        log.info("ad deactivated: adId={}", id);
+        if (status != Status.ACTIVE && status != Status.INACTIVE) {
+            throw new ApiException(HttpStatus.BAD_REQUEST,
+                    "Допустимые статусы для объявления: ACTIVE или INACTIVE");
+        }
+        ad.setStatus(status);
+        log.info("ad status updated: adId={} status={}", id, status);
         return enrichImageUrls(adMapper.toDto(ad));
     }
 
