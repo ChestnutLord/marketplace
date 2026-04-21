@@ -44,6 +44,7 @@ public class SecurityConfiguration {
                         .requestMatchers(HttpMethod.POST, "/api/categories").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.POST, "/api/categories/change-and-delete").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.PUT, "/api/categories/*").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.PATCH, "/api/categories/*/status").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.DELETE, "/api/categories/*").hasRole("ADMIN")
 
                         // LeaderboardController

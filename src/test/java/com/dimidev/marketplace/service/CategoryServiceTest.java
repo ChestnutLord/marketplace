@@ -38,6 +38,8 @@ class CategoryServiceTest {
     private AdRepository adRepository;
     @Mock
     private ResourceOwnershipService resourceOwnershipService;
+    @Mock
+    private OutboxService outboxService;
 
     @InjectMocks
     private CategoryService categoryService;
@@ -191,6 +193,26 @@ class CategoryServiceTest {
     }
 
     @Test
+    @DisplayName("updateStatus changes only status and returns dto")
+    void givenStatusAndCategoryId_whenUpdateStatus_thenChangesStatus() {
+        //given
+        Category existing = DataUtils.newCategory(1L, "Old");
+        existing.setStatus(CategoryStatus.ACTIVE);
+        given(categoryRepository.findById(1L)).willReturn(Optional.of(existing));
+        given(categoryRepository.save(existing)).willReturn(existing);
+        given(categoryMapper.toDto(existing)).willReturn(
+                new CategoryDto(1L, "Old", null, CategoryStatus.DISABLED_FOR_NEW_ADS)
+        );
+
+        //when
+        CategoryDto result = categoryService.updateStatus(1L, CategoryStatus.DISABLED_FOR_NEW_ADS);
+
+        //then
+        assertThat(existing.getStatus()).isEqualTo(CategoryStatus.DISABLED_FOR_NEW_ADS);
+        assertThat(result.status()).isEqualTo(CategoryStatus.DISABLED_FOR_NEW_ADS);
+    }
+
+    @Test
     @DisplayName("getById returns DTO from mapper")
     void givenCategory_whenGetById_thenReturnsDto() {
         //given
@@ -300,7 +322,7 @@ class CategoryServiceTest {
     void givenSubcategoryAndTarget_whenChangeAndDelete_thenMovesAndDeletes() {
         //given
         Category source = DataUtils.newCategory(3L, "Phones");
-        source.setStatus(CategoryStatus.ACTIVE);
+        source.setStatus(CategoryStatus.DISABLED_FOR_NEW_ADS);
         Category parent = DataUtils.newCategory(1L, "Electronics");
         source.setParent(parent);
 
@@ -320,6 +342,23 @@ class CategoryServiceTest {
         assertThat(result.targetSubcategoryId()).isEqualTo(4L);
         assertThat(result.movedAdsCount()).isEqualTo(8);
         verify(categoryRepository).deleteById(3L);
+    }
+
+    @Test
+    @DisplayName("changeAndDelete throws conflict when source subcategory is not blocked")
+    void givenActiveSourceSubcategory_whenChangeAndDelete_thenThrowsConflict() {
+        //given
+        Category source = DataUtils.newCategory(3L, "Phones");
+        source.setStatus(CategoryStatus.ACTIVE);
+        Category parent = DataUtils.newCategory(1L, "Electronics");
+        source.setParent(parent);
+        given(categoryRepository.findById(3L)).willReturn(Optional.of(source));
+
+        //when
+        //then
+        assertThatThrownBy(() -> categoryService.changeAndDelete(3L, 4L))
+                .isInstanceOf(ApiException.class)
+                .hasMessageContaining("должна быть заблокирована");
     }
 
 }

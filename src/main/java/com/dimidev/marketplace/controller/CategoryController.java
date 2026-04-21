@@ -4,6 +4,7 @@ import com.dimidev.marketplace.controller.api.CategoryApi;
 import com.dimidev.marketplace.dto.category.CategoryCreateUpdateDto;
 import com.dimidev.marketplace.dto.category.CategoryDto;
 import com.dimidev.marketplace.dto.category.CategoryChangeAndDeleteResultDto;
+import com.dimidev.marketplace.dto.category.CategoryStatusUpdateDto;
 import com.dimidev.marketplace.service.CategoryService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.validation.annotation.Validated;
@@ -29,6 +30,12 @@ public class CategoryController implements CategoryApi {
     @PutMapping("/{id}")
     public CategoryDto update(@PathVariable Long id, @RequestBody CategoryCreateUpdateDto dto) {
         return categoryService.update(id, dto);
+    }
+
+    @Override
+    @PatchMapping("/{id}/status")
+    public CategoryDto patchStatus(@PathVariable Long id, @RequestBody CategoryStatusUpdateDto dto) {
+        return categoryService.updateStatus(id, dto.status());
     }
 
     @Override

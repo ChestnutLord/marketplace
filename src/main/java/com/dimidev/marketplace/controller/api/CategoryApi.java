@@ -3,6 +3,7 @@ package com.dimidev.marketplace.controller.api;
 import com.dimidev.marketplace.dto.category.CategoryCreateUpdateDto;
 import com.dimidev.marketplace.dto.category.CategoryDto;
 import com.dimidev.marketplace.dto.category.CategoryChangeAndDeleteResultDto;
+import com.dimidev.marketplace.dto.category.CategoryStatusUpdateDto;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
@@ -20,6 +21,9 @@ public interface CategoryApi {
 
     @Operation(summary = "Обновить категорию по id")
     CategoryDto update(@Min(1) Long id, @Valid CategoryCreateUpdateDto dto);
+
+    @Operation(summary = "Частично обновить статус категории по id")
+    CategoryDto patchStatus(@Min(1) Long id, @Valid CategoryStatusUpdateDto dto);
 
     @Operation(summary = "Получить категорию по id")
     CategoryDto getById(@Min(1) Long id);

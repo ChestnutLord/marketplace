@@ -61,6 +61,16 @@ public class CategoryService {
         return categoryMapper.toDto(saved);
     }
 
+    @CacheEvict(cacheNames = CacheNames.CATEGORIES, allEntries = true)
+    @Transactional
+    public CategoryDto updateStatus(Long id, CategoryStatus status) {
+        Category category = getEntityById(id);
+        category.setStatus(status);
+        Category saved = categoryRepository.save(category);
+        log.info("category status updated: categoryId={} status={}", id, saved.getStatus());
+        return categoryMapper.toDto(saved);
+    }
+
     public CategoryDto getById(Long id) {
         if (resourceOwnershipService.isCurrentUserAdmin()) {
             return categoryMapper.toDto(getEntityById(id));
@@ -119,6 +129,10 @@ public class CategoryService {
         if (source.getParent() == null) {
             throw new ApiException(HttpStatus.BAD_REQUEST,
                     "Перенос и удаление доступны только для подкатегории");
+        }
+        if (source.getStatus() != CategoryStatus.DISABLED_FOR_NEW_ADS) {
+            throw new ApiException(HttpStatus.CONFLICT,
+                    "Исходная подкатегория должна быть заблокирована для новых объявлений");
         }
         Category targetSubcategory = requireActiveSubcategory(sourceSubcategoryId, targetSubcategoryId);
         List<Ad> affectedAds = adRepository.findAllByCategoryId(source.getId());

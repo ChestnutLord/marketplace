@@ -4,6 +4,7 @@ import com.dimidev.marketplace.controller.CategoryController;
 import com.dimidev.marketplace.dto.category.CategoryCreateUpdateDto;
 import com.dimidev.marketplace.dto.category.CategoryDto;
 import com.dimidev.marketplace.dto.category.CategoryChangeAndDeleteResultDto;
+import com.dimidev.marketplace.dto.category.CategoryStatusUpdateDto;
 import com.dimidev.marketplace.model.CategoryStatus;
 import com.dimidev.marketplace.service.CategoryService;
 import com.dimidev.marketplace.service.UserProvisioningService;
@@ -27,6 +28,7 @@ import static org.mockito.Mockito.verify;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -87,6 +89,26 @@ class CategoryControllerTest {
                 .andExpect(jsonPath("$.name").value("Laptops"))
                 .andExpect(jsonPath("$.parentId").value(1));
         verify(categoryService).update(2L, request);
+    }
+
+    @Test
+    @DisplayName("patchStatus returns category dto with updated status")
+    void givenPatchStatusRequest_whenPatchStatus_thenReturnsUpdatedCategory() throws Exception {
+        //given
+        CategoryStatusUpdateDto request = new CategoryStatusUpdateDto(CategoryStatus.DISABLED_FOR_NEW_ADS);
+        CategoryDto expected = new CategoryDto(2L, "Laptops", 1L, CategoryStatus.DISABLED_FOR_NEW_ADS);
+        given(categoryService.updateStatus(2L, CategoryStatus.DISABLED_FOR_NEW_ADS)).willReturn(expected);
+
+        //when
+        var result = mockMvc.perform(patch("/api/categories/{id}/status", 2L)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(request)));
+
+        //then
+        result.andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(2))
+                .andExpect(jsonPath("$.status").value("DISABLED_FOR_NEW_ADS"));
+        verify(categoryService).updateStatus(2L, CategoryStatus.DISABLED_FOR_NEW_ADS);
     }
 
     @Test
