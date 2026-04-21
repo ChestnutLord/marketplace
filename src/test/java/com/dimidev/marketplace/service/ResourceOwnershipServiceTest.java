@@ -122,26 +122,6 @@ class ResourceOwnershipServiceTest {
     }
 
     @Test
-    @DisplayName("isOwnerOfUser(User, Authentication) respects admin, sub match, null user")
-    void givenUserAndVariousAuthentications_whenIsOwnerOfUser_thenMatchesAdminOrSubRules() {
-        //given
-        User user = DataUtils.newUser("owner.fixture@test", "owner-sub");
-        Authentication admin = new TestingAuthenticationToken("other", null,
-                List.of(new SimpleGrantedAuthority("ROLE_ADMIN")));
-        Authentication same = new TestingAuthenticationToken("owner-sub", null, "ROLE_USER");
-        Authentication other = new TestingAuthenticationToken("x", null, "ROLE_USER");
-
-        //when
-        //then
-        assertThat(resourceOwnershipService.isOwnerOfUser(user, admin)).isTrue();
-        assertThat(resourceOwnershipService.isOwnerOfUser(user, same)).isTrue();
-        assertThat(resourceOwnershipService.isOwnerOfUser(user, other)).isFalse();
-        assertThat(resourceOwnershipService.isOwnerOfUser(null, same)).isFalse();
-        user.setKeycloakSub(null);
-        assertThat(resourceOwnershipService.isOwnerOfUser(user, same)).isFalse();
-    }
-
-    @Test
     @DisplayName("isOwnerOfUser(userId, sub) delegates to userRepository")
     void givenRepositoryFlags_whenIsOwnerOfUserById_thenReflectsExists() {
         //given
@@ -158,27 +138,6 @@ class ResourceOwnershipServiceTest {
     }
 
     @Test
-    @DisplayName("isOwnerOfAd(Ad, Authentication) respects admin, author sub, null ad")
-    void givenAdAndVariousAuthentications_whenIsOwnerOfAd_thenMatchesAdminOrAuthorRules() {
-        //given
-        User author = DataUtils.newUser("ad.author.fixture@test", "author");
-        Ad ad = DataUtils.newAd(author, null, "t", "d", BigDecimal.ONE, Condition.NEW, Status.ACTIVE);
-        Authentication admin = new TestingAuthenticationToken("x", null,
-                List.of(new SimpleGrantedAuthority("ROLE_ADMIN")));
-        Authentication authorAuth = new TestingAuthenticationToken("author", null, "ROLE_USER");
-
-        //when
-        //then
-        assertThat(resourceOwnershipService.isOwnerOfAd(ad, admin)).isTrue();
-        assertThat(resourceOwnershipService.isOwnerOfAd(ad, authorAuth)).isTrue();
-        assertThat(resourceOwnershipService.isOwnerOfAd(ad,
-                new TestingAuthenticationToken("other", null, "ROLE_USER"))).isFalse();
-        assertThat(resourceOwnershipService.isOwnerOfAd(null, authorAuth)).isFalse();
-        ad.setAuthor(null);
-        assertThat(resourceOwnershipService.isOwnerOfAd(ad, authorAuth)).isFalse();
-    }
-
-    @Test
     @DisplayName("isOwnerOfAd(adId, sub) delegates to adRepository")
     void givenAdIdAndSub_whenIsOwnerOfAdById_thenDelegatesToRepository() {
         //given
@@ -189,25 +148,6 @@ class ResourceOwnershipServiceTest {
 
         //then
         assertThat(owner).isTrue();
-    }
-
-    @Test
-    @DisplayName("isOwnerOfComment(Comment, Authentication) respects admin and author sub")
-    void givenCommentAndVariousAuthentications_whenIsOwnerOfComment_thenMatchesRules() {
-        //given
-        User author = DataUtils.newUser("comment.author.fixture@test", "c-author");
-        Comment comment = DataUtils.newComment(
-                DataUtils.newAd(null, null, "t", "d", BigDecimal.ONE, Condition.NEW, Status.ACTIVE), author, "txt");
-        Authentication admin = new TestingAuthenticationToken("x", null,
-                List.of(new SimpleGrantedAuthority("ROLE_ADMIN")));
-        Authentication ok = new TestingAuthenticationToken("c-author", null, "ROLE_USER");
-
-        //when
-        //then
-        assertThat(resourceOwnershipService.isOwnerOfComment(comment, admin)).isTrue();
-        assertThat(resourceOwnershipService.isOwnerOfComment(comment, ok)).isTrue();
-        assertThat(resourceOwnershipService.isOwnerOfComment(comment,
-                new TestingAuthenticationToken("no", null, "ROLE_USER"))).isFalse();
     }
 
     @Test

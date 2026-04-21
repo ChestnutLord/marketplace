@@ -48,42 +48,12 @@ public class ResourceOwnershipService {
         return isCurrentUserAdmin(authentication);
     }
 
-    public boolean isOwnerOfUser(User user, Authentication authentication) { // todo: зачем этот метод? почему такое не везде используется
-        if (isCurrentUserAdmin(authentication)) {
-            return true;
-        }
-        if (user == null || user.getKeycloakSub() == null) {
-            return false;
-        }
-        return user.getKeycloakSub().equals(authentication.getName());
-    }
-
     public boolean isOwnerOfUser(Long userId, String currentUserSub) {
         return userRepository.existsByIdAndKeycloakSub(userId, currentUserSub);
     }
 
-    public boolean isOwnerOfAd(Ad ad, Authentication authentication) { // todo: зачем этот метод? почему такое не везде используется
-        if (isCurrentUserAdmin(authentication)) {
-            return true;
-        }
-        if (ad == null || ad.getAuthor() == null || ad.getAuthor().getKeycloakSub() == null) {
-            return false;
-        }
-        return ad.getAuthor().getKeycloakSub().equals(authentication.getName());
-    }
-
     public boolean isOwnerOfAd(Long adId, String currentUserSub) {
         return adRepository.existsByIdAndAuthor_KeycloakSub(adId, currentUserSub);
-    }
-
-    public boolean isOwnerOfComment(Comment comment, Authentication authentication) { // todo: зачем этот метод? почему такое не везде используется
-        if (isCurrentUserAdmin(authentication)) {
-            return true;
-        }
-        if (comment == null || comment.getAuthor() == null || comment.getAuthor().getKeycloakSub() == null) {
-            return false;
-        }
-        return comment.getAuthor().getKeycloakSub().equals(authentication.getName());
     }
 
     public boolean isOwnerOfComment(Long commentId, String currentUserSub) {
@@ -92,22 +62,32 @@ public class ResourceOwnershipService {
 
     public void requireOwnerOfAd(Ad ad) {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        if (!isOwnerOfAd(ad, auth)) {
+        if (!isAdminOrSameSub(auth, ad.getAuthor().getKeycloakSub())) {
             throw new ApiException(HttpStatus.FORBIDDEN, "Нет прав на это объявление");
         }
     }
 
     public void requireOwnerOfComment(Comment comment) {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        if (!isOwnerOfComment(comment, auth)) {
+        if (!isAdminOrSameSub(auth, comment.getAuthor().getKeycloakSub())) {
             throw new ApiException(HttpStatus.FORBIDDEN, "Нет прав на этот комментарий");
         }
     }
 
     public void requireOwnerOfUser(User user) {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        if (!isOwnerOfUser(user, auth)) {
+        if (!isAdminOrSameSub(auth, user != null ? user.getKeycloakSub() : null)) {
             throw new ApiException(HttpStatus.FORBIDDEN, "Нет прав на этот профиль");
         }
+    }
+
+    private boolean isAdminOrSameSub(Authentication authentication, String ownerSub) {
+        if (isCurrentUserAdmin(authentication)) {
+            return true;
+        }
+        if (ownerSub == null || authentication == null || !authentication.isAuthenticated()) {
+            return false;
+        }
+        return ownerSub.equals(authentication.getName());
     }
 }
