@@ -23,6 +23,7 @@ import java.util.Optional;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.never;
@@ -152,6 +153,7 @@ class UserProvisioningServiceTest {
         verify(userRepository).save(savedCaptor.capture());
         assertThat(savedCaptor.getValue().getRole()).isEqualTo(Role.ADMIN);
         verify(knownKeycloakSubRegistry).remember("admin-sub");
+        verify(outboxService, never()).saveEvent(any(), any(), eq("USER_POINTS_AWARDED"), any());
     }
 
     @Test

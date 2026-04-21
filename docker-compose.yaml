@@ -117,6 +117,8 @@ services:
         condition: service_started
       kafka-3:
         condition: service_started
+    env_file:
+      - .env
     environment:
       SPRING_DATASOURCE_URL: ${SPRING_DATASOURCE_URL}
       SPRING_DATASOURCE_USERNAME: ${SPRING_DATASOURCE_USERNAME}

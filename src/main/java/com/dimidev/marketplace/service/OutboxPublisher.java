@@ -48,6 +48,7 @@ public class OutboxPublisher {
             case "COMMENT_REPLY_CREATED" -> KafkaTopicsConfig.COMMENT_EVENTS_TOPIC;
             case "AD_PRICE_CHANGED" -> KafkaTopicsConfig.AD_PRICE_EVENTS_TOPIC;
             case "AD_CATEGORY_CHANGED" -> KafkaTopicsConfig.AD_CATEGORY_EVENTS_TOPIC;
+            case "USER_POINTS_AWARDED" -> KafkaTopicsConfig.USER_POINTS_EVENTS_TOPIC;
             default -> throw new IllegalArgumentException("Неизвестный тип outbox события: " + eventType);
         };
     }

@@ -78,6 +78,9 @@ minio:
 app:
   cache:
     known-sub-ttl: ${KNOWN_SUB_TTL}
+  leaderboard:
+    daily-reset-cron: ${LEADERBOARD_DAILY_RESET_CRON}
+    daily-reset-zone: ${LEADERBOARD_DAILY_RESET_ZONE}
   jwt:
     secret: sO?w^X9^1|A-KC?I.<gr2#S6&$:q9P^/0D$C%JbUTp&
     expiration: 86400000   # 24 часа в миллисекундах todo зачем это???

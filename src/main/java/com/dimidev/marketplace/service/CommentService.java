@@ -3,6 +3,7 @@ package com.dimidev.marketplace.service;
 import com.dimidev.marketplace.dto.comment.CommentCreateUpdateDto;
 import com.dimidev.marketplace.dto.comment.CommentDto;
 import com.dimidev.marketplace.event.CommentReplyCreatedEvent;
+import com.dimidev.marketplace.event.UserPointsAwardedEvent;
 import com.dimidev.marketplace.exception.ApiException;
 import com.dimidev.marketplace.exception.NotFoundException;
 import com.dimidev.marketplace.mapper.CommentMapper;
@@ -49,6 +50,15 @@ public class CommentService {
         comment.setText(dto.text().trim());
         comment.setParent(parent);
         Comment saved = commentRepository.save(comment);
+        outboxService.saveEvent(
+                "USER",
+                String.valueOf(saved.getAuthor().getId()),
+                "USER_POINTS_AWARDED",
+                new UserPointsAwardedEvent(
+                        saved.getAuthor().getId(),
+                        LeaderboardActionType.COMMENT_CREATED.points()
+                )
+        );
         if (parent != null && !saved.getAuthor().getId().equals(parent.getAuthor().getId())) {
             outboxService.saveEvent(
                     "COMMENT",

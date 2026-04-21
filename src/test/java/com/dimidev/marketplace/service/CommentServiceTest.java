@@ -46,6 +46,8 @@ class CommentServiceTest {
     private CurrentUserService currentUserService;
     @Mock
     private ResourceOwnershipService resourceOwnershipService;
+    @Mock
+    private OutboxService outboxService;
 
     @InjectMocks
     private CommentService commentService;

@@ -61,6 +61,8 @@ class AdServiceTest {
     private AdRepository adRepository;
     @Mock
     private AdImageRepository adImageRepository;
+    @Mock
+    private OutboxService outboxService;
 
     @InjectMocks
     private AdService adService;

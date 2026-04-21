@@ -4,6 +4,7 @@ import com.dimidev.marketplace.dto.ad.AdCreateUpdateDto;
 import com.dimidev.marketplace.dto.ad.AdDto;
 import com.dimidev.marketplace.dto.image.ImageDto;
 import com.dimidev.marketplace.event.AdPriceChangedEvent;
+import com.dimidev.marketplace.event.UserPointsAwardedEvent;
 import com.dimidev.marketplace.event.UserDeletedEvent;
 import com.dimidev.marketplace.exception.ImageUploadException;
 import com.dimidev.marketplace.exception.NotFoundException;
@@ -60,6 +61,15 @@ public class AdService {
         ad.setStatus(Status.ACTIVE);
         ad.setExpiresAt(LocalDateTime.now().plusDays(30));
         ad = adRepository.save(ad);
+        outboxService.saveEvent(
+                "USER",
+                String.valueOf(ad.getAuthor().getId()),
+                "USER_POINTS_AWARDED",
+                new UserPointsAwardedEvent(
+                        ad.getAuthor().getId(),
+                        LeaderboardActionType.AD_CREATED.points()
+                )
+        );
         uploadImages(ad, images);
         AdDto result = enrichImageUrls(adMapper.toDto(getEntityById(ad.getId())));
         log.info("ad created: adId={} authorId={} categoryId={}", ad.getId(), ad.getAuthor().getId(), dto.categoryId());

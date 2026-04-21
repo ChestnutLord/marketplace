@@ -46,6 +46,9 @@ public class SecurityConfiguration {
                         .requestMatchers(HttpMethod.PUT, "/api/categories/*").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.DELETE, "/api/categories/*").hasRole("ADMIN")
 
+                        // LeaderboardController
+                        .requestMatchers(HttpMethod.GET, "/api/leaderboard/users", "/api/leaderboard/users/*").permitAll()
+
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(oauth2 -> oauth2
                         .jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter)));

@@ -2,6 +2,7 @@ package com.dimidev.marketplace.service;
 
 import com.dimidev.marketplace.config.TransactionCallbacks;
 import com.dimidev.marketplace.event.UserCreatedEvent;
+import com.dimidev.marketplace.event.UserPointsAwardedEvent;
 import com.dimidev.marketplace.exception.DuplicateResourceException;
 import com.dimidev.marketplace.model.Role;
 import com.dimidev.marketplace.model.User;
@@ -56,6 +57,17 @@ public class UserProvisioningService {
                 "USER_CREATED",
                 new UserCreatedEvent(saved.getId(), saved.getEmail(), saved.getFirstName(), saved.getLastName())
         );
+        if (saved.getRole() != Role.ADMIN) {
+            outboxService.saveEvent(
+                    "USER",
+                    String.valueOf(saved.getId()),
+                    "USER_POINTS_AWARDED",
+                    new UserPointsAwardedEvent(
+                            saved.getId(),
+                            LeaderboardActionType.USER_REGISTERED.points()
+                    )
+            );
+        }
         transactionCallbacks.afterCommit(() -> knownKeycloakSubRegistry.remember(sub));
         log.info("provisioning user created: userId={} sub={} role={}", saved.getId(), sub, saved.getRole());
     }
