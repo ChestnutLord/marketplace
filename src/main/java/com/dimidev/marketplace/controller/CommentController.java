@@ -3,7 +3,7 @@ package com.dimidev.marketplace.controller;
 import com.dimidev.marketplace.controller.api.CommentApi;
 import com.dimidev.marketplace.dto.comment.CommentCreateUpdateDto;
 import com.dimidev.marketplace.dto.comment.CommentDto;
-import com.dimidev.marketplace.service.CommentService;
+import com.dimidev.marketplace.service.comment.CommentService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
@@ -54,3 +54,4 @@ public class CommentController implements CommentApi {
         commentService.deleteById(adId, id);
     }
 }
+

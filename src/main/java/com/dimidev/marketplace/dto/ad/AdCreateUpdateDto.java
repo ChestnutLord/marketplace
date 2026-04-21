@@ -1,6 +1,6 @@
 package com.dimidev.marketplace.dto.ad;
 
-import com.dimidev.marketplace.model.Condition;
+import com.dimidev.marketplace.model.ad.Condition;
 import jakarta.validation.constraints.*;
 
 import java.math.BigDecimal;

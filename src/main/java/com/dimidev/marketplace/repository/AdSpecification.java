@@ -1,8 +1,8 @@
 package com.dimidev.marketplace.repository;
 
-import com.dimidev.marketplace.model.Ad;
-import com.dimidev.marketplace.model.Condition;
-import com.dimidev.marketplace.model.Status;
+import com.dimidev.marketplace.model.ad.Ad;
+import com.dimidev.marketplace.model.ad.Condition;
+import com.dimidev.marketplace.model.ad.Status;
 import org.springframework.data.jpa.domain.Specification;
 
 import java.math.BigDecimal;

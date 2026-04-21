@@ -1,11 +1,11 @@
 package com.dimidev.marketplace.repository;
 
-import com.dimidev.marketplace.model.Ad;
-import com.dimidev.marketplace.model.Category;
-import com.dimidev.marketplace.model.Condition;
-import com.dimidev.marketplace.model.Image;
-import com.dimidev.marketplace.model.Status;
-import com.dimidev.marketplace.model.User;
+import com.dimidev.marketplace.model.ad.Ad;
+import com.dimidev.marketplace.model.category.Category;
+import com.dimidev.marketplace.model.ad.Condition;
+import com.dimidev.marketplace.model.ad.Image;
+import com.dimidev.marketplace.model.ad.Status;
+import com.dimidev.marketplace.model.user.User;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

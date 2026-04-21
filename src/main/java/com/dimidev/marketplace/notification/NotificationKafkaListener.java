@@ -5,7 +5,7 @@ import com.dimidev.marketplace.event.AdCategoryChangedEvent;
 import com.dimidev.marketplace.event.AdPriceChangedEvent;
 import com.dimidev.marketplace.event.CommentReplyCreatedEvent;
 import com.dimidev.marketplace.event.UserCreatedEvent;
-import com.dimidev.marketplace.service.NotificationEmailService;
+import com.dimidev.marketplace.service.notification.NotificationEmailService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.kafka.annotation.KafkaListener;
@@ -60,4 +60,5 @@ public class NotificationKafkaListener {
         }
     }
 }
+
 

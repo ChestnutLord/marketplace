@@ -2,7 +2,7 @@ package com.dimidev.marketplace.controller;
 
 import com.dimidev.marketplace.controller.api.LeaderboardApi;
 import com.dimidev.marketplace.dto.leaderboard.LeaderboardEntryDto;
-import com.dimidev.marketplace.service.LeaderboardService;
+import com.dimidev.marketplace.service.leaderboard.LeaderboardService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -29,3 +29,4 @@ public class LeaderboardController implements LeaderboardApi {
         return leaderboardService.getUserRank(userId);
     }
 }
+

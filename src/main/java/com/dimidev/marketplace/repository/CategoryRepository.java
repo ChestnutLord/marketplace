@@ -1,7 +1,7 @@
 package com.dimidev.marketplace.repository;
 
-import com.dimidev.marketplace.model.Category;
-import com.dimidev.marketplace.model.CategoryStatus;
+import com.dimidev.marketplace.model.category.Category;
+import com.dimidev.marketplace.model.category.CategoryStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 

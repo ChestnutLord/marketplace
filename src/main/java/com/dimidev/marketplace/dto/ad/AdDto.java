@@ -1,8 +1,8 @@
 package com.dimidev.marketplace.dto.ad;
 
 import com.dimidev.marketplace.dto.image.ImageDto;
-import com.dimidev.marketplace.model.Condition;
-import com.dimidev.marketplace.model.Status;
+import com.dimidev.marketplace.model.ad.Condition;
+import com.dimidev.marketplace.model.ad.Status;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;

@@ -2,7 +2,7 @@ package com.dimidev.marketplace.mapper;
 
 import com.dimidev.marketplace.dto.comment.CommentCreateUpdateDto;
 import com.dimidev.marketplace.dto.comment.CommentDto;
-import com.dimidev.marketplace.model.Comment;
+import com.dimidev.marketplace.model.ad.Comment;
 import org.mapstruct.BeanMapping;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;

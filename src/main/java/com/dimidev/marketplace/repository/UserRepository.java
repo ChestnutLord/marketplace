@@ -1,6 +1,6 @@
 package com.dimidev.marketplace.repository;
 
-import com.dimidev.marketplace.model.User;
+import com.dimidev.marketplace.model.user.User;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 

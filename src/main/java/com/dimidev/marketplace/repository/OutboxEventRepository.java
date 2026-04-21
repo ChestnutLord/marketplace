@@ -1,6 +1,6 @@
 package com.dimidev.marketplace.repository;
 
-import com.dimidev.marketplace.model.OutboxEvent;
+import com.dimidev.marketplace.model.outbox.OutboxEvent;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;

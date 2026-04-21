@@ -1,6 +1,6 @@
 package com.dimidev.marketplace.repository;
 
-import com.dimidev.marketplace.model.User;
+import com.dimidev.marketplace.model.user.User;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

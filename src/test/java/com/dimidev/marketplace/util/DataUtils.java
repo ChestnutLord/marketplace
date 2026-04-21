@@ -1,14 +1,14 @@
 package com.dimidev.marketplace.util;
 
-import com.dimidev.marketplace.model.Ad;
-import com.dimidev.marketplace.model.Category;
-import com.dimidev.marketplace.model.CategoryStatus;
-import com.dimidev.marketplace.model.Comment;
-import com.dimidev.marketplace.model.Condition;
-import com.dimidev.marketplace.model.Image;
-import com.dimidev.marketplace.model.Role;
-import com.dimidev.marketplace.model.Status;
-import com.dimidev.marketplace.model.User;
+import com.dimidev.marketplace.model.ad.Ad;
+import com.dimidev.marketplace.model.category.Category;
+import com.dimidev.marketplace.model.category.CategoryStatus;
+import com.dimidev.marketplace.model.ad.Comment;
+import com.dimidev.marketplace.model.ad.Condition;
+import com.dimidev.marketplace.model.ad.Image;
+import com.dimidev.marketplace.model.user.Role;
+import com.dimidev.marketplace.model.ad.Status;
+import com.dimidev.marketplace.model.user.User;
 
 import java.math.BigDecimal;
 

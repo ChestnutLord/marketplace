@@ -1,9 +1,17 @@
 package com.dimidev.marketplace.service;
 
+import com.dimidev.marketplace.service.ad.*;
+import com.dimidev.marketplace.service.comment.*;
+import com.dimidev.marketplace.service.category.*;
+import com.dimidev.marketplace.service.leaderboard.*;
+import com.dimidev.marketplace.service.notification.*;
+import com.dimidev.marketplace.service.outbox.*;
+import com.dimidev.marketplace.service.storage.*;
+import com.dimidev.marketplace.service.user.*;
 import com.dimidev.marketplace.config.TransactionCallbacks;
 import com.dimidev.marketplace.exception.DuplicateResourceException;
-import com.dimidev.marketplace.model.Role;
-import com.dimidev.marketplace.model.User;
+import com.dimidev.marketplace.model.user.Role;
+import com.dimidev.marketplace.model.user.User;
 import com.dimidev.marketplace.repository.UserRepository;
 import com.dimidev.marketplace.util.DataUtils;
 import org.junit.jupiter.api.BeforeEach;

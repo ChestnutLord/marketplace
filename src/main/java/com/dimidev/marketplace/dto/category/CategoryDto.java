@@ -1,6 +1,6 @@
 package com.dimidev.marketplace.dto.category;
 
-import com.dimidev.marketplace.model.CategoryStatus;
+import com.dimidev.marketplace.model.category.CategoryStatus;
 
 import java.io.Serializable;
 

@@ -1,6 +1,6 @@
 package com.dimidev.marketplace.repository;
 
-import com.dimidev.marketplace.model.Comment;
+import com.dimidev.marketplace.model.ad.Comment;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 

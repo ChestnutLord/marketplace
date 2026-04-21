@@ -2,7 +2,7 @@ package com.dimidev.marketplace.controller;
 
 import com.dimidev.marketplace.controller.api.FavoriteAdApi;
 import com.dimidev.marketplace.dto.ad.AdDto;
-import com.dimidev.marketplace.service.FavoriteAdService;
+import com.dimidev.marketplace.service.ad.FavoriteAdService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
@@ -44,3 +44,4 @@ public class FavoriteAdController implements FavoriteAdApi {
         favoriteAdService.deleteById(userId, adId);
     }
 }
+

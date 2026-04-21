@@ -2,7 +2,7 @@ package com.dimidev.marketplace.mapper;
 
 import com.dimidev.marketplace.dto.category.CategoryCreateUpdateDto;
 import com.dimidev.marketplace.dto.category.CategoryDto;
-import com.dimidev.marketplace.model.Category;
+import com.dimidev.marketplace.model.category.Category;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.MappingConstants;

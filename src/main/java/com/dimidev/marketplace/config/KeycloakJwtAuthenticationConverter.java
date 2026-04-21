@@ -1,6 +1,6 @@
 package com.dimidev.marketplace.config;
 
-import com.dimidev.marketplace.service.UserProvisioningService;
+import com.dimidev.marketplace.service.user.UserProvisioningService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.core.convert.converter.Converter;
 import org.springframework.security.authentication.AbstractAuthenticationToken;
@@ -41,3 +41,4 @@ public class KeycloakJwtAuthenticationConverter implements Converter<Jwt, Abstra
         return List.of(new SimpleGrantedAuthority("ROLE_USER"));
     }
 }
+

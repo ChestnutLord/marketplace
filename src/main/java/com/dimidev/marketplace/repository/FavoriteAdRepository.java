@@ -1,7 +1,7 @@
 package com.dimidev.marketplace.repository;
 
-import com.dimidev.marketplace.model.FavoriteAd;
-import com.dimidev.marketplace.model.FavoriteAdId;
+import com.dimidev.marketplace.model.ad.FavoriteAd;
+import com.dimidev.marketplace.model.ad.FavoriteAdId;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;

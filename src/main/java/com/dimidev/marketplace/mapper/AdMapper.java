@@ -2,7 +2,7 @@ package com.dimidev.marketplace.mapper;
 
 import com.dimidev.marketplace.dto.ad.AdCreateUpdateDto;
 import com.dimidev.marketplace.dto.ad.AdDto;
-import com.dimidev.marketplace.model.Ad;
+import com.dimidev.marketplace.model.ad.Ad;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.MappingConstants;

@@ -2,7 +2,7 @@ package com.dimidev.marketplace.notification;
 
 import com.dimidev.marketplace.config.KafkaTopicsConfig;
 import com.dimidev.marketplace.event.UserPointsAwardedEvent;
-import com.dimidev.marketplace.service.LeaderboardService;
+import com.dimidev.marketplace.service.leaderboard.LeaderboardService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.kafka.annotation.KafkaListener;
@@ -34,3 +34,4 @@ public class LeaderboardKafkaListener {
         }
     }
 }
+

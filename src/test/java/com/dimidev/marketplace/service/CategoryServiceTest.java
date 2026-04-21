@@ -1,12 +1,20 @@
 package com.dimidev.marketplace.service;
 
+import com.dimidev.marketplace.service.ad.*;
+import com.dimidev.marketplace.service.comment.*;
+import com.dimidev.marketplace.service.category.*;
+import com.dimidev.marketplace.service.leaderboard.*;
+import com.dimidev.marketplace.service.notification.*;
+import com.dimidev.marketplace.service.outbox.*;
+import com.dimidev.marketplace.service.storage.*;
+import com.dimidev.marketplace.service.user.*;
 import com.dimidev.marketplace.dto.category.CategoryCreateUpdateDto;
 import com.dimidev.marketplace.dto.category.CategoryDto;
 import com.dimidev.marketplace.exception.ApiException;
 import com.dimidev.marketplace.exception.NotFoundException;
 import com.dimidev.marketplace.mapper.CategoryMapper;
-import com.dimidev.marketplace.model.Category;
-import com.dimidev.marketplace.model.CategoryStatus;
+import com.dimidev.marketplace.model.category.Category;
+import com.dimidev.marketplace.model.category.CategoryStatus;
 import com.dimidev.marketplace.dto.category.CategoryChangeAndDeleteResultDto;
 import com.dimidev.marketplace.repository.AdRepository;
 import com.dimidev.marketplace.repository.CategoryRepository;

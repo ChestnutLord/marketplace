@@ -4,7 +4,7 @@ import com.dimidev.marketplace.controller.api.UserApi;
 import com.dimidev.marketplace.dto.user.AvatarResponse;
 import com.dimidev.marketplace.dto.user.UserCreateUpdateDto;
 import com.dimidev.marketplace.dto.user.UserDto;
-import com.dimidev.marketplace.service.UserService;
+import com.dimidev.marketplace.service.user.UserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
@@ -55,3 +55,4 @@ public class UserController implements UserApi {
         return userService.uploadAvatar(id, file);
     }
 }
+

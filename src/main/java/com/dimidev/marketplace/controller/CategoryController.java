@@ -5,7 +5,7 @@ import com.dimidev.marketplace.dto.category.CategoryCreateUpdateDto;
 import com.dimidev.marketplace.dto.category.CategoryDto;
 import com.dimidev.marketplace.dto.category.CategoryChangeAndDeleteResultDto;
 import com.dimidev.marketplace.dto.category.CategoryStatusUpdateDto;
-import com.dimidev.marketplace.service.CategoryService;
+import com.dimidev.marketplace.service.category.CategoryService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -69,3 +69,4 @@ public class CategoryController implements CategoryApi {
         return categoryService.changeAndDelete(sourceSubcategoryId, targetSubcategoryId);
     }
 }
+

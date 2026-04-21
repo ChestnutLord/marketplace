@@ -4,9 +4,9 @@ import com.dimidev.marketplace.controller.api.AdApi;
 import com.dimidev.marketplace.dto.ad.AdCreateUpdateDto;
 import com.dimidev.marketplace.dto.ad.AdDto;
 import com.dimidev.marketplace.dto.ad.AdStatusUpdateDto;
-import com.dimidev.marketplace.model.Condition;
-import com.dimidev.marketplace.model.Status;
-import com.dimidev.marketplace.service.AdService;
+import com.dimidev.marketplace.model.ad.Condition;
+import com.dimidev.marketplace.model.ad.Status;
+import com.dimidev.marketplace.service.ad.AdService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.http.MediaType;
@@ -84,3 +84,4 @@ public class AdController implements AdApi {
         return adService.updateStatus(id, dto.status());
     }
 }
+

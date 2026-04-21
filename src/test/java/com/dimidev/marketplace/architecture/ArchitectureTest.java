@@ -40,7 +40,7 @@ class ArchitectureTest {
 
     @ArchTest
     static final ArchRule services_should_be_annotated_with_service =
-            classes().that().resideInAPackage("..service")
+            classes().that().resideInAPackage("..service..")
                     .and().haveSimpleNameEndingWith("Service")
                     .should().beAnnotatedWith(Service.class);
 

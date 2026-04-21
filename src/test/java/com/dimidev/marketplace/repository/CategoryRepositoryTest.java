@@ -1,6 +1,6 @@
 package com.dimidev.marketplace.repository;
 
-import com.dimidev.marketplace.model.Category;
+import com.dimidev.marketplace.model.category.Category;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

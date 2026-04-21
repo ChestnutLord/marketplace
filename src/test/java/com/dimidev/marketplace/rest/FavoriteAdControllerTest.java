@@ -2,10 +2,10 @@ package com.dimidev.marketplace.rest;
 
 import com.dimidev.marketplace.controller.FavoriteAdController;
 import com.dimidev.marketplace.dto.ad.AdDto;
-import com.dimidev.marketplace.model.Condition;
-import com.dimidev.marketplace.model.Status;
-import com.dimidev.marketplace.service.FavoriteAdService;
-import com.dimidev.marketplace.service.UserProvisioningService;
+import com.dimidev.marketplace.model.ad.Condition;
+import com.dimidev.marketplace.model.ad.Status;
+import com.dimidev.marketplace.service.ad.FavoriteAdService;
+import com.dimidev.marketplace.service.user.UserProvisioningService;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
