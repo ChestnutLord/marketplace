@@ -1,10 +1,10 @@
 package com.dimidev.marketplace.controller.api;
 
 import com.dimidev.marketplace.dto.ad.AdCreateUpdateDto;
+import com.dimidev.marketplace.dto.ad.AdConditionParamDto;
 import com.dimidev.marketplace.dto.ad.AdDto;
+import com.dimidev.marketplace.dto.ad.AdStatusParamDto;
 import com.dimidev.marketplace.dto.ad.AdStatusUpdateDto;
-import com.dimidev.marketplace.model.ad.Condition;
-import com.dimidev.marketplace.model.ad.Status;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.parameters.RequestBody;
@@ -47,7 +47,7 @@ public interface AdApi {
     List<AdDto> getAll(List<@Min(value = 1, message = "categoryId должен быть больше или равен 1") Long> categoryIds,
                        BigDecimal priceFrom,
                        BigDecimal priceTo,
-                       Condition condition,
+                       AdConditionParamDto condition,
                        String query);
 
     @Operation(summary = "Получить все объявления пользователя по id пользователя")
@@ -55,8 +55,8 @@ public interface AdApi {
                                List<@Min(value = 1, message = "categoryId должен быть больше или равен 1") Long> categoryIds,
                                BigDecimal priceFrom,
                                BigDecimal priceTo,
-                               Condition condition,
-                               List<Status> statuses);
+                               AdConditionParamDto condition,
+                               List<AdStatusParamDto> statuses);
 
     @Operation(summary = "Удалить объявление по id")
     void deleteById(@Min(value = 1, message = "id должен быть больше или равен 1") Long id);

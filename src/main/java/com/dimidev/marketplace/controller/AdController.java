@@ -2,10 +2,10 @@ package com.dimidev.marketplace.controller;
 
 import com.dimidev.marketplace.controller.api.AdApi;
 import com.dimidev.marketplace.dto.ad.AdCreateUpdateDto;
+import com.dimidev.marketplace.dto.ad.AdConditionParamDto;
 import com.dimidev.marketplace.dto.ad.AdDto;
+import com.dimidev.marketplace.dto.ad.AdStatusParamDto;
 import com.dimidev.marketplace.dto.ad.AdStatusUpdateDto;
-import com.dimidev.marketplace.model.ad.Condition;
-import com.dimidev.marketplace.model.ad.Status;
 import com.dimidev.marketplace.service.ad.AdService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
@@ -51,7 +51,7 @@ public class AdController implements AdApi {
     public List<AdDto> getAll(@RequestParam(required = false) List<Long> categoryIds,
                               @RequestParam(required = false) BigDecimal priceFrom,
                               @RequestParam(required = false) BigDecimal priceTo,
-                              @RequestParam(required = false) Condition condition,
+                              @RequestParam(required = false) AdConditionParamDto condition,
                               @RequestParam(required = false) String query) {
         return adService.getAll(categoryIds, priceFrom, priceTo, condition, query);
     }
@@ -62,8 +62,8 @@ public class AdController implements AdApi {
                                       @RequestParam(required = false) List<Long> categoryIds,
                                       @RequestParam(required = false) BigDecimal priceFrom,
                                       @RequestParam(required = false) BigDecimal priceTo,
-                                      @RequestParam(required = false) Condition condition,
-                                      @RequestParam(required = false) List<Status> statuses) {
+                                      @RequestParam(required = false) AdConditionParamDto condition,
+                                      @RequestParam(required = false) List<AdStatusParamDto> statuses) {
         return adService.getAllByUserId(id, categoryIds, priceFrom, priceTo, condition, statuses);
     }
 

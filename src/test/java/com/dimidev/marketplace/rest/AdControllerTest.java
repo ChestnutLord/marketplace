@@ -2,7 +2,9 @@ package com.dimidev.marketplace.rest;
 
 import com.dimidev.marketplace.controller.AdController;
 import com.dimidev.marketplace.dto.ad.AdCreateUpdateDto;
+import com.dimidev.marketplace.dto.ad.AdConditionParamDto;
 import com.dimidev.marketplace.dto.ad.AdDto;
+import com.dimidev.marketplace.dto.ad.AdStatusParamDto;
 import com.dimidev.marketplace.dto.ad.AdStatusUpdateDto;
 import com.dimidev.marketplace.model.ad.Condition;
 import com.dimidev.marketplace.model.ad.Status;
@@ -137,7 +139,7 @@ class AdControllerTest {
         List<AdDto> expected = List.of(
                 new AdDto(1L, "Phone", 2L, 1L, "Good", BigDecimal.TEN, Condition.NEW, Status.ACTIVE, t3,
                         null));
-        given(adService.getAll(categoryIds, BigDecimal.ONE, BigDecimal.TEN, Condition.NEW, "phone")).willReturn(expected);
+        given(adService.getAll(categoryIds, BigDecimal.ONE, BigDecimal.TEN, AdConditionParamDto.NEW, "phone")).willReturn(expected);
 
         //when
         var result = mockMvc.perform(get("/v1/ads")
@@ -151,7 +153,7 @@ class AdControllerTest {
         result.andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].id").value(1))
                 .andExpect(jsonPath("$[0].title").value("Phone"));
-        verify(adService).getAll(categoryIds, BigDecimal.ONE, BigDecimal.TEN, Condition.NEW, "phone");
+        verify(adService).getAll(categoryIds, BigDecimal.ONE, BigDecimal.TEN, AdConditionParamDto.NEW, "phone");
     }
 
     @Test
@@ -159,11 +161,11 @@ class AdControllerTest {
     void givenUserIdAndFilterParams_whenGetAllByUserId_thenReturnsAds() throws Exception {
         //given
         List<Long> categoryIds = List.of(4L);
-        List<Status> statuses = List.of(Status.ACTIVE, Status.INACTIVE);
+        List<AdStatusParamDto> statuses = List.of(AdStatusParamDto.ACTIVE, AdStatusParamDto.INACTIVE);
         LocalDateTime t4 = LocalDateTime.now();
         List<AdDto> expected = List.of(new AdDto(11L, "Bike", 7L, 4L, "Fast", BigDecimal.valueOf(300),
                 Condition.USED, Status.ACTIVE, t4, null));
-        given(adService.getAllByUserId(7L, categoryIds, BigDecimal.ONE, BigDecimal.valueOf(1000), Condition.USED, statuses))
+        given(adService.getAllByUserId(7L, categoryIds, BigDecimal.ONE, BigDecimal.valueOf(1000), AdConditionParamDto.USED, statuses))
                 .willReturn(expected);
 
         //when
@@ -178,7 +180,7 @@ class AdControllerTest {
         result.andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].id").value(11))
                 .andExpect(jsonPath("$[0].authorId").value(7));
-        verify(adService).getAllByUserId(7L, categoryIds, BigDecimal.ONE, BigDecimal.valueOf(1000), Condition.USED, statuses);
+        verify(adService).getAllByUserId(7L, categoryIds, BigDecimal.ONE, BigDecimal.valueOf(1000), AdConditionParamDto.USED, statuses);
     }
 
     @Test
