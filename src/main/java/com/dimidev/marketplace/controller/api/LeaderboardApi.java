@@ -14,5 +14,5 @@ public interface LeaderboardApi {
     List<LeaderboardEntryDto> getTopUsers();
 
     @Operation(summary = "Получить очки пользователя за последние 24 часа")
-    LeaderboardEntryDto getUserRank(@Min(1) Long userId);
+    LeaderboardEntryDto getUserRank(@Min(value = 1, message = "userId должен быть больше или равен 1") Long userId);
 }

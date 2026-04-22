@@ -9,7 +9,6 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.parameters.RequestBody;
 import io.swagger.v3.oas.annotations.tags.Tag;
-
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Min;
 import org.springframework.http.MediaType;
@@ -36,32 +35,33 @@ public interface AdApi {
                     content = @Content(mediaType = MediaType.MULTIPART_FORM_DATA_VALUE)
             )
     )
-    AdDto update(@Min(1) Long id,
+    AdDto update(@Min(value = 1, message = "id должен быть больше или равен 1") Long id,
                  @Valid AdCreateUpdateDto dto,
                  List<Long> deleteImageIds,
                  List<MultipartFile> images);
 
     @Operation(summary = "Получить объявление по id")
-    AdDto getById(@Min(1) Long id);
+    AdDto getById(@Min(value = 1, message = "id должен быть больше или равен 1") Long id);
 
     @Operation(summary = "Получить все объявления")
-    List<AdDto> getAll(List<Long> categoryIds,
+    List<AdDto> getAll(List<@Min(value = 1, message = "categoryId должен быть больше или равен 1") Long> categoryIds,
                        BigDecimal priceFrom,
                        BigDecimal priceTo,
                        Condition condition,
                        String query);
 
     @Operation(summary = "Получить все объявления пользователя по id пользователя")
-    List<AdDto> getAllByUserId(@Min(1) Long id,
-                               List<Long> categoryIds,
+    List<AdDto> getAllByUserId(@Min(value = 1, message = "id должен быть больше или равен 1") Long id,
+                               List<@Min(value = 1, message = "categoryId должен быть больше или равен 1") Long> categoryIds,
                                BigDecimal priceFrom,
                                BigDecimal priceTo,
                                Condition condition,
                                List<Status> statuses);
 
     @Operation(summary = "Удалить объявление по id")
-    void deleteById(@Min(1) Long id);
+    void deleteById(@Min(value = 1, message = "id должен быть больше или равен 1") Long id);
 
     @Operation(summary = "Изменить статус объявления по id")
-    AdDto patchStatus(@Min(1) Long id, @Valid AdStatusUpdateDto dto);
+    AdDto patchStatus(@Min(value = 1, message = "id должен быть больше или равен 1") Long id,
+                      @Valid AdStatusUpdateDto dto);
 }
