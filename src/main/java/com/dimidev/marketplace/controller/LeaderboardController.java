@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/leaderboard")
+@RequestMapping("/v1/leaderboard")
 @RequiredArgsConstructor
 @Validated
 public class LeaderboardController implements LeaderboardApi {

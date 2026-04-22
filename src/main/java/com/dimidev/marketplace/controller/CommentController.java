@@ -19,7 +19,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/ads/{adId}/comments")
+@RequestMapping("/v1/ads/{adId}/comments")
 @RequiredArgsConstructor
 @Validated
 public class CommentController implements CommentApi {

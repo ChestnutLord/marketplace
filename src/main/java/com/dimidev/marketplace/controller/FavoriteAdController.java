@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/users/{userId}/favorites")
+@RequestMapping("/v1/users/{userId}/favorites")
 @RequiredArgsConstructor
 @Validated
 public class FavoriteAdController implements FavoriteAdApi {

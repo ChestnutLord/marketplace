@@ -27,31 +27,31 @@ public class SecurityConfiguration {
                         .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
 
                         // UserController
-                        .requestMatchers(HttpMethod.GET, "/api/users/*").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/users").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/v1/users/*").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/v1/users").hasRole("ADMIN")
 
                         // AdController
-                        .requestMatchers(HttpMethod.GET, "/api/ads", "/api/ads/*", "/api/ads/users/*").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/api/ads").hasRole("USER")
+                        .requestMatchers(HttpMethod.GET, "/v1/ads", "/v1/ads/*", "/v1/ads/users/*").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/v1/ads").hasRole("USER")
 
                         // CommentController
-                        .requestMatchers(HttpMethod.GET, "/api/ads/*/comments").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/api/ads/*/comments").hasRole("USER")
+                        .requestMatchers(HttpMethod.GET, "/v1/ads/*/comments").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/v1/ads/*/comments").hasRole("USER")
 
                         // CategoryController
-                        .requestMatchers(HttpMethod.GET, "/api/categories/*").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/categories/parents", "/api/categories/parents/*").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/api/categories").hasRole("ADMIN")
-                        .requestMatchers(HttpMethod.POST, "/api/categories/change-and-delete").hasRole("ADMIN")
-                        .requestMatchers(HttpMethod.PUT, "/api/categories/*").hasRole("ADMIN")
-                        .requestMatchers(HttpMethod.PATCH, "/api/categories/*/status").hasRole("ADMIN")
-                        .requestMatchers(HttpMethod.DELETE, "/api/categories/*").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/v1/categories/*").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/v1/categories/parents", "/v1/categories/parents/*").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/v1/categories").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/v1/categories/change-and-delete").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.PUT, "/v1/categories/*").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.PATCH, "/v1/categories/*/status").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.DELETE, "/v1/categories/*").hasRole("ADMIN")
 
                         // LeaderboardController
-                        .requestMatchers(HttpMethod.GET, "/api/leaderboard/users", "/api/leaderboard/users/*").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/v1/leaderboard/users", "/v1/leaderboard/users/*").permitAll()
 
                         // RecommendationController
-                        .requestMatchers(HttpMethod.GET, "/api/recommendations").hasRole("USER")
+                        .requestMatchers(HttpMethod.GET, "/v1/recommendations").hasRole("USER")
 
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(oauth2 -> oauth2

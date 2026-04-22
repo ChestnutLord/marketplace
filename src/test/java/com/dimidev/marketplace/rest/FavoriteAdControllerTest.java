@@ -49,7 +49,7 @@ class FavoriteAdControllerTest {
         //given
 
         //when
-        var result = mockMvc.perform(post("/api/users/{userId}/favorites/{adId}", 7L, 11L));
+        var result = mockMvc.perform(post("/v1/users/{userId}/favorites/{adId}", 7L, 11L));
 
         //then
         result.andExpect(status().isOk());
@@ -70,7 +70,7 @@ class FavoriteAdControllerTest {
         given(favoriteAdService.getAll(7L)).willReturn(expected);
 
         //when
-        var result = mockMvc.perform(get("/api/users/{userId}/favorites", 7L));
+        var result = mockMvc.perform(get("/v1/users/{userId}/favorites", 7L));
 
         //then
         result.andExpect(status().isOk())
@@ -86,7 +86,7 @@ class FavoriteAdControllerTest {
         //given
 
         //when
-        var result = mockMvc.perform(delete("/api/users/{userId}/favorites/{adId}", 7L, 11L));
+        var result = mockMvc.perform(delete("/v1/users/{userId}/favorites/{adId}", 7L, 11L));
 
         //then
         result.andExpect(status().isOk());

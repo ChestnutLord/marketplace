@@ -58,7 +58,7 @@ class CategoryControllerTest {
         given(categoryService.create(request)).willReturn(expected);
 
         //when
-        var result = mockMvc.perform(post("/api/categories")
+        var result = mockMvc.perform(post("/v1/categories")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(request)));
 
@@ -79,7 +79,7 @@ class CategoryControllerTest {
         given(categoryService.update(2L, request)).willReturn(expected);
 
         //when
-        var result = mockMvc.perform(put("/api/categories/{id}", 2L)
+        var result = mockMvc.perform(put("/v1/categories/{id}", 2L)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(request)));
 
@@ -100,7 +100,7 @@ class CategoryControllerTest {
         given(categoryService.updateStatus(2L, CategoryStatus.DISABLED_FOR_NEW_ADS)).willReturn(expected);
 
         //when
-        var result = mockMvc.perform(patch("/api/categories/{id}/status", 2L)
+        var result = mockMvc.perform(patch("/v1/categories/{id}/status", 2L)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(request)));
 
@@ -119,7 +119,7 @@ class CategoryControllerTest {
         given(categoryService.getById(3L)).willReturn(expected);
 
         //when
-        var result = mockMvc.perform(get("/api/categories/{id}", 3L));
+        var result = mockMvc.perform(get("/v1/categories/{id}", 3L));
 
         //then
         result.andExpect(status().isOk())
@@ -136,7 +136,7 @@ class CategoryControllerTest {
         given(categoryService.getAllParentCats()).willReturn(expected);
 
         //when
-        var result = mockMvc.perform(get("/api/categories/parents"));
+        var result = mockMvc.perform(get("/v1/categories/parents"));
 
         //then
         result.andExpect(status().isOk())
@@ -153,7 +153,7 @@ class CategoryControllerTest {
         given(categoryService.getAllSubcatsByParentId(1L)).willReturn(expected);
 
         //when
-        var result = mockMvc.perform(get("/api/categories/parents/{parentId}", 1L));
+        var result = mockMvc.perform(get("/v1/categories/parents/{parentId}", 1L));
 
         //then
         result.andExpect(status().isOk())
@@ -169,7 +169,7 @@ class CategoryControllerTest {
         //given
 
         //when
-        var result = mockMvc.perform(delete("/api/categories/{id}", 5L));
+        var result = mockMvc.perform(delete("/v1/categories/{id}", 5L));
 
         //then
         result.andExpect(status().isOk());
@@ -184,7 +184,7 @@ class CategoryControllerTest {
         given(categoryService.changeAndDelete(5L, 7L)).willReturn(expected);
 
         //when
-        var result = mockMvc.perform(post("/api/categories/change-and-delete")
+        var result = mockMvc.perform(post("/v1/categories/change-and-delete")
                 .param("sourceSubcategoryId", "5")
                 .param("targetSubcategoryId", "7"));
 

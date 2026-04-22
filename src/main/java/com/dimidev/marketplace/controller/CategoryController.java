@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/categories")
+@RequestMapping("/v1/categories")
 @RequiredArgsConstructor
 @Validated
 public class CategoryController implements CategoryApi {

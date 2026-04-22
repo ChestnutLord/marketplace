@@ -59,7 +59,7 @@ class UserControllerTest {
         given(userService.update(1L, request)).willReturn(expected);
 
         //when
-        var result = mockMvc.perform(put("/api/users/{id}", 1L)
+        var result = mockMvc.perform(put("/v1/users/{id}", 1L)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(request)));
 
@@ -80,7 +80,7 @@ class UserControllerTest {
         given(userService.getById(2L)).willReturn(expected);
 
         //when
-        var result = mockMvc.perform(get("/api/users/{id}", 2L));
+        var result = mockMvc.perform(get("/v1/users/{id}", 2L));
 
         //then
         result.andExpect(status().isOk())
@@ -98,7 +98,7 @@ class UserControllerTest {
         given(userService.getAll()).willReturn(expected);
 
         //when
-        var result = mockMvc.perform(get("/api/users"));
+        var result = mockMvc.perform(get("/v1/users"));
 
         //then
         result.andExpect(status().isOk())
@@ -113,7 +113,7 @@ class UserControllerTest {
         //given
 
         //when
-        var result = mockMvc.perform(delete("/api/users/{id}", 3L));
+        var result = mockMvc.perform(delete("/v1/users/{id}", 3L));
 
         //then
         result.andExpect(status().isOk());
@@ -129,7 +129,7 @@ class UserControllerTest {
         given(userService.uploadAvatar(4L, file)).willReturn(expected);
 
         //when
-        var result = mockMvc.perform(multipart("/api/users/{id}/avatar", 4L)
+        var result = mockMvc.perform(multipart("/v1/users/{id}/avatar", 4L)
                 .file(file));
 
         //then

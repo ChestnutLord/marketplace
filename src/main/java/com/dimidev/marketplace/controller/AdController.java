@@ -18,7 +18,7 @@ import java.math.BigDecimal;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/ads")
+@RequestMapping("/v1/ads")
 @RequiredArgsConstructor
 @Validated
 public class AdController implements AdApi {

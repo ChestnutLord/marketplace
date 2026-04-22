@@ -66,7 +66,7 @@ class AdControllerTest {
         given(adService.create(request, List.of(imagePart))).willReturn(expected);
 
         //when
-        var result = mockMvc.perform(multipart("/api/ads")
+        var result = mockMvc.perform(multipart("/v1/ads")
                 .file(adPart)
                 .file(imagePart));
 
@@ -93,7 +93,7 @@ class AdControllerTest {
         given(adService.update(3L, request, null, images)).willReturn(expected);
 
         //when
-        var result = mockMvc.perform(multipart("/api/ads/{id}", 3L)
+        var result = mockMvc.perform(multipart("/v1/ads/{id}", 3L)
                 .file(adPart)
                 .file(imagePart)
                 .with(req -> {
@@ -119,7 +119,7 @@ class AdControllerTest {
         given(adService.getById(5L)).willReturn(expected);
 
         //when
-        var result = mockMvc.perform(get("/api/ads/{id}", 5L));
+        var result = mockMvc.perform(get("/v1/ads/{id}", 5L));
 
         //then
         result.andExpect(status().isOk())
@@ -140,7 +140,7 @@ class AdControllerTest {
         given(adService.getAll(categoryIds, BigDecimal.ONE, BigDecimal.TEN, Condition.NEW, "phone")).willReturn(expected);
 
         //when
-        var result = mockMvc.perform(get("/api/ads")
+        var result = mockMvc.perform(get("/v1/ads")
                 .param("categoryIds", "1", "2")
                 .param("priceFrom", "1")
                 .param("priceTo", "10")
@@ -167,7 +167,7 @@ class AdControllerTest {
                 .willReturn(expected);
 
         //when
-        var result = mockMvc.perform(get("/api/ads/users/{id}", 7L)
+        var result = mockMvc.perform(get("/v1/ads/users/{id}", 7L)
                 .param("categoryIds", "4")
                 .param("priceFrom", "1")
                 .param("priceTo", "1000")
@@ -187,7 +187,7 @@ class AdControllerTest {
         //given
 
         //when
-        var result = mockMvc.perform(delete("/api/ads/{id}", 6L));
+        var result = mockMvc.perform(delete("/v1/ads/{id}", 6L));
 
         //then
         result.andExpect(status().isOk());
@@ -205,7 +205,7 @@ class AdControllerTest {
         given(adService.updateStatus(9L, Status.INACTIVE)).willReturn(expected);
 
         //when
-        var result = mockMvc.perform(patch("/api/ads/{id}/status", 9L)
+        var result = mockMvc.perform(patch("/v1/ads/{id}/status", 9L)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(request)));
 

@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/recommendations")
+@RequestMapping("/v1/recommendations")
 @RequiredArgsConstructor
 public class RecommendationController implements RecommendationApi {
 

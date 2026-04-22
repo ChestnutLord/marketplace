@@ -55,7 +55,7 @@ class CommentControllerTest {
         given(commentService.create(2L, request)).willReturn(expected);
 
         //when
-        var result = mockMvc.perform(post("/api/ads/{adId}/comments", 2L)
+        var result = mockMvc.perform(post("/v1/ads/{adId}/comments", 2L)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(request)));
 
@@ -77,7 +77,7 @@ class CommentControllerTest {
         given(commentService.getByAdId(2L)).willReturn(expected);
 
         //when
-        var result = mockMvc.perform(get("/api/ads/{adId}/comments", 2L));
+        var result = mockMvc.perform(get("/v1/ads/{adId}/comments", 2L));
 
         //then
         result.andExpect(status().isOk())
@@ -95,7 +95,7 @@ class CommentControllerTest {
         given(commentService.update(2L, 3L, request)).willReturn(expected);
 
         //when
-        var result = mockMvc.perform(put("/api/ads/{adId}/comments/{id}", 2L, 3L)
+        var result = mockMvc.perform(put("/v1/ads/{adId}/comments/{id}", 2L, 3L)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(request)));
 
@@ -112,7 +112,7 @@ class CommentControllerTest {
         //given
 
         //when
-        var result = mockMvc.perform(delete("/api/ads/{adId}/comments/{id}", 2L, 3L));
+        var result = mockMvc.perform(delete("/v1/ads/{adId}/comments/{id}", 2L, 3L));
 
         //then
         result.andExpect(status().isOk());
