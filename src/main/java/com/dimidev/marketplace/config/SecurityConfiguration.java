@@ -42,7 +42,7 @@ public class SecurityConfiguration {
                         .requestMatchers(HttpMethod.GET, "/v1/categories/*").permitAll()
                         .requestMatchers(HttpMethod.GET, "/v1/categories/parents", "/v1/categories/parents/*").permitAll()
                         .requestMatchers(HttpMethod.POST, "/v1/categories").hasRole("ADMIN")
-                        .requestMatchers(HttpMethod.POST, "/v1/categories/change-and-delete").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/v1/categories/subcategory-replacements").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.PUT, "/v1/categories/*").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.PATCH, "/v1/categories/*/status").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.DELETE, "/v1/categories/*").hasRole("ADMIN")

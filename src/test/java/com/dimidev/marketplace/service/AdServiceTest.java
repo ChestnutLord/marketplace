@@ -9,13 +9,16 @@ import com.dimidev.marketplace.service.outbox.*;
 import com.dimidev.marketplace.service.storage.*;
 import com.dimidev.marketplace.service.user.*;
 import com.dimidev.marketplace.dto.ad.AdCreateUpdateDto;
+import com.dimidev.marketplace.dto.ad.AdConditionParamDto;
 import com.dimidev.marketplace.dto.ad.AdDto;
+import com.dimidev.marketplace.dto.ad.AdStatusParamDto;
 import com.dimidev.marketplace.dto.image.ImageDto;
 import com.dimidev.marketplace.event.UserDeletedEvent;
 import com.dimidev.marketplace.exception.ApiException;
 import com.dimidev.marketplace.exception.ImageUploadException;
 import com.dimidev.marketplace.exception.NotFoundException;
 import com.dimidev.marketplace.mapper.AdMapper;
+import com.dimidev.marketplace.mapper.AdQueryParamMapper;
 import com.dimidev.marketplace.model.ad.Ad;
 import com.dimidev.marketplace.model.category.Category;
 import com.dimidev.marketplace.model.ad.Condition;
@@ -25,6 +28,7 @@ import com.dimidev.marketplace.model.user.User;
 import com.dimidev.marketplace.repository.AdImageRepository;
 import com.dimidev.marketplace.repository.AdRepository;
 import com.dimidev.marketplace.util.DataUtils;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -32,12 +36,14 @@ import org.mockito.ArgumentMatchers;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.mapstruct.factory.Mappers;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -46,15 +52,19 @@ import java.util.Optional;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.nullable;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.BDDMockito.willDoNothing;
+import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 
 @ExtendWith(MockitoExtension.class)
 class AdServiceTest {
 
+    @Mock
+    private AdQueryParamMapper adQueryParamMapper;
     @Mock
     private AdMapper adMapper;
     @Mock
@@ -74,6 +84,20 @@ class AdServiceTest {
 
     @InjectMocks
     private AdService adService;
+
+    @BeforeEach
+    void stubAdQueryParamMapperAndAdImageService() throws Exception {
+        AdQueryParamMapper real = Mappers.getMapper(AdQueryParamMapper.class);
+        lenient().when(adQueryParamMapper.toModel(nullable(AdConditionParamDto.class)))
+                .thenAnswer(invocation -> real.toModel((AdConditionParamDto) invocation.getArgument(0)));
+        lenient().when(adQueryParamMapper.toModel(nullable(AdStatusParamDto.class)))
+                .thenAnswer(invocation -> real.toModel((AdStatusParamDto) invocation.getArgument(0)));
+
+        AdImageService adImageSvc = new AdImageService(storageService, adImageRepository, adMapper);
+        Field adImageField = AdService.class.getDeclaredField("adImageService");
+        adImageField.setAccessible(true);
+        adImageField.set(adService, adImageSvc);
+    }
 
     private static AdCreateUpdateDto sampleCreateDto() {
         return new AdCreateUpdateDto("Title", 3L, "Desc", BigDecimal.TEN, Condition.NEW);
@@ -171,10 +195,13 @@ class AdServiceTest {
         //given
         Ad ad = DataUtils.newAd(null, null, "t", "d", BigDecimal.ONE, Condition.USED, Status.ACTIVE);
         ad.setId(1L);
+        Image img = DataUtils.newImage(ad, "k.jpg", 0);
+        img.setId(9L);
+        ad.setImages(List.of(img));
         given(adRepository.findById(1L)).willReturn(Optional.of(ad));
         LocalDateTime now = LocalDateTime.now();
         AdDto raw = new AdDto(1L, "t", 2L, 3L, "d", BigDecimal.ONE, Condition.USED, Status.ACTIVE, now,
-                List.of(new ImageDto(9L, "k.jpg", null, 0)));
+                List.of(new ImageDto(9L, null, 0)));
         given(adMapper.toDto(ad)).willReturn(raw);
         given(storageService.getPublicUrl("k.jpg")).willReturn("http://pub/k.jpg");
 
@@ -192,7 +219,7 @@ class AdServiceTest {
         Ad ad = DataUtils.newAd(null, null, "t", "d", BigDecimal.ONE, Condition.NEW, Status.ACTIVE);
         given(adRepository.searchWithFts(any(), any(), any(), any(), eq("phone")))
                 .willReturn(List.of(ad));
-        given(adMapper.toListDto(List.of(ad))).willReturn(List.of(adDtoListMappingStub()));
+        given(adMapper.toDto(ad)).willReturn(adDtoListMappingStub());
 
         //when
         List<AdDto> list = adService.getAll(null, null, null, null, "phone");
@@ -209,7 +236,7 @@ class AdServiceTest {
         //given
         Ad ad = DataUtils.newAd(null, null, "t", "d", BigDecimal.ONE, Condition.NEW, Status.ACTIVE);
         given(adRepository.findAll(ArgumentMatchers.<Specification<Ad>>any())).willReturn(List.of(ad));
-        given(adMapper.toListDto(List.of(ad))).willReturn(List.of(adDtoListMappingStub()));
+        given(adMapper.toDto(ad)).willReturn(adDtoListMappingStub());
 
         //when
         List<AdDto> list = adService.getAll(null, null, null, null, "   ");
@@ -226,7 +253,7 @@ class AdServiceTest {
         //given
         Ad ad = DataUtils.newAd(null, null, "t", "d", BigDecimal.ONE, Condition.NEW, Status.ACTIVE);
         given(adRepository.findAll(ArgumentMatchers.<Specification<Ad>>any())).willReturn(List.of(ad));
-        given(adMapper.toListDto(List.of(ad))).willReturn(List.of(adDtoListMappingStub()));
+        given(adMapper.toDto(ad)).willReturn(adDtoListMappingStub());
 
         //when
         List<AdDto> list = adService.getAllByUserId(5L, null, null, null, null, null);

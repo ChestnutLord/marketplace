@@ -1,12 +1,10 @@
 package com.dimidev.marketplace.service.recommendation;
 
 import com.dimidev.marketplace.dto.ad.AdDto;
-import com.dimidev.marketplace.dto.image.ImageDto;
-import com.dimidev.marketplace.mapper.AdMapper;
 import com.dimidev.marketplace.model.ad.Ad;
 import com.dimidev.marketplace.model.recommendation.UserViewStatistics;
 import com.dimidev.marketplace.repository.AdRepository;
-import com.dimidev.marketplace.service.storage.StorageService;
+import com.dimidev.marketplace.service.ad.AdImageService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -24,8 +22,7 @@ public class RecommendationService {
     private final RecommendationRedisProfileService redisProfileService;
     private final UserViewStatisticsService userViewStatisticsService;
     private final AdRepository adRepository;
-    private final AdMapper adMapper;
-    private final StorageService storageService;
+    private final AdImageService adImageService;
 
     public List<AdDto> getRecommendations(Long userId) {
         Map<Long, Long> categories = redisProfileService.getTopCategories(userId, TOP_CATEGORIES_LIMIT);
@@ -51,8 +48,7 @@ public class RecommendationService {
         }
 
         return candidates.stream()
-                .map(adMapper::toDto)
-                .map(this::enrichImageUrls)
+                .map(adImageService::toDtoWithPublicImageUrls)
                 .toList();
     }
 
@@ -62,32 +58,5 @@ public class RecommendationService {
             return;
         }
         redisProfileService.restoreFromDb(userId, stats.getCategoryStats(), stats.getPriceStats());
-    }
-
-    private AdDto enrichImageUrls(AdDto dto) {
-        if (dto.images() == null) {
-            return dto;
-        }
-        List<ImageDto> imagesWithUrls = dto.images().stream()
-                .map(image -> {
-                    String fileName = image.fileName();
-                    if (fileName == null) {
-                        return image;
-                    }
-                    return new ImageDto(image.id(), fileName, storageService.getPublicUrl(fileName), image.position());
-                })
-                .toList();
-        return new AdDto(
-                dto.id(),
-                dto.title(),
-                dto.authorId(),
-                dto.categoryId(),
-                dto.description(),
-                dto.price(),
-                dto.condition(),
-                dto.status(),
-                dto.createdAt(),
-                imagesWithUrls
-        );
     }
 }

@@ -1,8 +1,9 @@
 package com.dimidev.marketplace.service.ad;
 
 import com.dimidev.marketplace.dto.ad.AdCreateUpdateDto;
+import com.dimidev.marketplace.dto.ad.AdConditionParamDto;
 import com.dimidev.marketplace.dto.ad.AdDto;
-import com.dimidev.marketplace.dto.image.ImageDto;
+import com.dimidev.marketplace.dto.ad.AdStatusParamDto;
 import com.dimidev.marketplace.event.AdPriceChangedEvent;
 import com.dimidev.marketplace.event.UserPointsAwardedEvent;
 import com.dimidev.marketplace.event.UserDeletedEvent;
@@ -10,19 +11,18 @@ import com.dimidev.marketplace.exception.ApiException;
 import com.dimidev.marketplace.exception.ImageUploadException;
 import com.dimidev.marketplace.exception.NotFoundException;
 import com.dimidev.marketplace.mapper.AdMapper;
+import com.dimidev.marketplace.mapper.AdQueryParamMapper;
 import com.dimidev.marketplace.model.ad.Ad;
 import com.dimidev.marketplace.model.ad.Condition;
 import com.dimidev.marketplace.model.ad.Image;
 import com.dimidev.marketplace.model.ad.Status;
 import com.dimidev.marketplace.model.category.Category;
-import com.dimidev.marketplace.repository.AdImageRepository;
 import com.dimidev.marketplace.repository.AdRepository;
 import com.dimidev.marketplace.repository.FavoriteAdRepository;
 import com.dimidev.marketplace.service.category.CategoryService;
 import com.dimidev.marketplace.service.leaderboard.LeaderboardActionType;
 import com.dimidev.marketplace.service.outbox.OutboxService;
 import com.dimidev.marketplace.service.recommendation.AdViewTrackingService;
-import com.dimidev.marketplace.service.storage.StorageService;
 import com.dimidev.marketplace.service.user.CurrentUserService;
 import com.dimidev.marketplace.service.user.ResourceOwnershipService;
 import lombok.RequiredArgsConstructor;
@@ -51,13 +51,13 @@ import static com.dimidev.marketplace.repository.AdSpecification.*;
 @Slf4j
 public class AdService {
 
+    private final AdQueryParamMapper adQueryParamMapper;
     private final AdMapper adMapper;
     private final CurrentUserService currentUserService;
     private final ResourceOwnershipService resourceOwnershipService;
     private final CategoryService categoryService;
-    private final StorageService storageService;
     private final AdRepository adRepository;
-    private final AdImageRepository adImageRepository;
+    private final AdImageService adImageService;
     private final FavoriteAdRepository favoriteAdRepository;
     private final OutboxService outboxService;
     private final AdViewTrackingService adViewTrackingService;
@@ -69,8 +69,7 @@ public class AdService {
         }
         Ad ad = adMapper.toModel(dto);
         ad.setAuthor(currentUserService.getRequiredUser());
-        Category category = categoryService.requireActiveSubcategory(null, dto.categoryId());
-        ad.setCategory(category);
+        ad.setCategory(categoryService.requireActiveSubcategory(null, dto.categoryId()));
         ad.setStatus(Status.ACTIVE);
         ad = adRepository.save(ad);
         outboxService.saveEvent(
@@ -82,8 +81,8 @@ public class AdService {
                         LeaderboardActionType.AD_CREATED.points()
                 )
         );
-        uploadImages(ad, images);
-        AdDto result = enrichImageUrls(adMapper.toDto(getEntityById(ad.getId())));
+        adImageService.uploadImages(ad, images);
+        AdDto result = adImageService.toDtoWithPublicImageUrls(getEntityById(ad.getId()));
         log.info("ad created: adId={} authorId={} categoryId={}", ad.getId(), ad.getAuthor().getId(), dto.categoryId());
         return result;
     }
@@ -92,7 +91,8 @@ public class AdService {
     public AdDto update(Long id, AdCreateUpdateDto dto, List<Long> deleteImageIds, List<MultipartFile> images) {
         Ad ad = getEntityById(id);
         resourceOwnershipService.requireOwnerOfAd(ad);
-        List<Image> adImages = getAdImages(ad);
+        ad.setImages(ad.getImages() == null ? new ArrayList<>() : ad.getImages());
+        List<Image> adImages = ad.getImages();
         Set<Long> deleteIds = deleteImageIds == null
                 ? Set.of()
                 : deleteImageIds.stream().filter(Objects::nonNull).collect(Collectors.toSet());
@@ -115,12 +115,11 @@ public class AdService {
                     .filter(img -> img.getId() != null && deleteIds.contains(img.getId()))
                     .toList();
             for (Image img : imagesToDelete) {
-                storageService.removeObject(img.getFileName());
-                adImageRepository.deleteById(img.getId());
+                adImageService.deleteStoredImage(img);
             }
             adImages.removeIf(img -> img.getId() != null && deleteIds.contains(img.getId()));
         }
-        uploadImages(ad, images);
+        adImageService.uploadImages(ad, images);
         if (oldPrice != null && dto.price() != null && oldPrice.compareTo(dto.price()) != 0) {
             outboxService.saveEvent(
                     "AD",
@@ -134,7 +133,7 @@ public class AdService {
                     )
             );
         }
-        AdDto result = enrichImageUrls(adMapper.toDto(getEntityById(id)));
+        AdDto result = adImageService.toDtoWithPublicImageUrls(getEntityById(id));
         log.info("ad updated: adId={} deletedImages={} uploadedImages={}",
                 id, deleteIds.size(), images != null ? images.size() : 0);
         return result;
@@ -143,24 +142,25 @@ public class AdService {
     public AdDto getById(Long id) {
         Ad ad = getEntityById(id);
         currentUserService.getCurrentUserId().ifPresent(userId -> adViewTrackingService.trackAdView(userId, ad));
-        return enrichImageUrls(adMapper.toDto(ad));
+        return adImageService.toDtoWithPublicImageUrls(ad);
     }
 
     public List<AdDto> getAll(List<Long> categoryIds,
                               BigDecimal priceFrom,
                               BigDecimal priceTo,
-                              Condition condition,
+                              AdConditionParamDto condition,
                               String query) {
+        Condition modelCondition = adQueryParamMapper.toModel(condition);
         if (query != null && !query.isBlank()) {
             List<Ad> ads = adRepository.searchWithFts(
                     (categoryIds == null || categoryIds.isEmpty()) ? null : categoryIds,
                     priceFrom,
                     priceTo,
-                    condition != null ? condition.name() : null,
+                    modelCondition != null ? modelCondition.name() : null,
                     query
             );
-            return adMapper.toListDto(ads).stream()
-                    .map(this::enrichImageUrls)
+            return ads.stream()
+                    .map(adImageService::toDtoWithPublicImageUrls)
                     .toList();
         }
 
@@ -169,9 +169,9 @@ public class AdService {
                 .and(hasCategoryIds(categoryIds))
                 .and(priceGreaterThanOrEqual(priceFrom))
                 .and(priceLessThanOrEqual(priceTo))
-                .and(hasCondition(condition));
-        return adMapper.toListDto(adRepository.findAll(spec)).stream()
-                .map(this::enrichImageUrls)
+                .and(hasCondition(modelCondition));
+        return adRepository.findAll(spec).stream()
+                .map(adImageService::toDtoWithPublicImageUrls)
                 .toList();
     }
 
@@ -179,17 +179,24 @@ public class AdService {
                                       List<Long> categoryIds,
                                       BigDecimal priceFrom,
                                       BigDecimal priceTo,
-                                      Condition condition,
-                                      List<Status> statuses) {
+                                      AdConditionParamDto condition,
+                                      List<AdStatusParamDto> statuses) {
+        Condition modelCondition = adQueryParamMapper.toModel(condition);
+        List<Status> modelStatuses = statuses == null
+                ? null
+                : statuses.stream()
+                .filter(Objects::nonNull)
+                .map(adQueryParamMapper::toModel)
+                .toList();
         Specification<Ad> spec = Specification
                 .where(hasUserId(id))
                 .and(hasCategoryIds(categoryIds))
                 .and(priceGreaterThanOrEqual(priceFrom))
                 .and(priceLessThanOrEqual(priceTo))
-                .and(hasCondition(condition))
-                .and(hasStatuses(statuses));
-        return adMapper.toListDto(adRepository.findAll(spec)).stream()
-                .map(this::enrichImageUrls)
+                .and(hasCondition(modelCondition))
+                .and(hasStatuses(modelStatuses));
+        return adRepository.findAll(spec).stream()
+                .map(adImageService::toDtoWithPublicImageUrls)
                 .toList();
     }
 
@@ -197,7 +204,7 @@ public class AdService {
     public void deleteById(Long id) {
         Ad ad = getEntityById(id);
         resourceOwnershipService.requireOwnerOfAd(ad);
-        deleteImages(ad.getImages());
+        adImageService.deleteImagesFromStorage(ad.getImages());
         adRepository.deleteById(id);
         log.info("ad deleted: adId={}", id);
     }
@@ -212,7 +219,7 @@ public class AdService {
         }
         ad.setStatus(status);
         log.info("ad status updated: adId={} status={}", id, status);
-        return enrichImageUrls(adMapper.toDto(ad));
+        return adImageService.toDtoWithPublicImageUrls(ad);
     }
 
     // Нужен для чистки object storage.
@@ -223,7 +230,7 @@ public class AdService {
             return;
         }
         for (Ad ad : ads) {
-            deleteImages(ad.getImages());
+            adImageService.deleteImagesFromStorage(ad.getImages());
         }
         adRepository.deleteAllByAuthorId(id);
         log.info("ad bulk deleted: authorId={} count={}", id, ads.size());
@@ -241,68 +248,6 @@ public class AdService {
                 .orElseThrow(() -> new NotFoundException("Объявление с id= " + id + " не найдено"));
     }
 
-    private void uploadImages(Ad ad, List<MultipartFile> images) {
-        if (images == null || images.isEmpty()) {
-            return;
-        }
-        List<Image> adImages = getAdImages(ad);
-        int nextPosition = adImages.stream()
-                .mapToInt(Image::getPosition)
-                .max()
-                .orElse(-1) + 1;
-        for (MultipartFile file : images) {
-            String key = storageService.upload(file);
-            Image image = new Image();
-            image.setAd(ad);
-            image.setFileName(key);
-            image.setPosition(nextPosition++);
-            adImageRepository.save(image);
-            adImages.add(image);
-        }
-        ad.setImages(adImages);
-    }
-
-    private AdDto enrichImageUrls(AdDto dto) {
-        if (dto.images() == null) {
-            return dto;
-        }
-        List<ImageDto> imagesWithUrls = dto.images().stream()
-                .map(image -> {
-                    String fileName = image.fileName();
-                    if (fileName == null) {
-                        return image;
-                    }
-                    return new ImageDto(image.id(), fileName, storageService.getPublicUrl(fileName), image.position());
-                })
-                .toList();
-        return new AdDto(
-                dto.id(),
-                dto.title(),
-                dto.authorId(),
-                dto.categoryId(),
-                dto.description(),
-                dto.price(),
-                dto.condition(),
-                dto.status(),
-                dto.createdAt(),
-                imagesWithUrls
-        );
-    }
-
-    private void deleteImages(List<Image> images) {
-        if (images == null || images.isEmpty()) {
-            return;
-        }
-        images.forEach(image -> storageService.removeObject(image.getFileName()));
-        log.info("minio objects removed: count={}", images.size());
-    }
-
-    private List<Image> getAdImages(Ad ad) {
-        if (ad.getImages() == null) {
-            ad.setImages(new ArrayList<>());
-        }
-        return ad.getImages();
-    }
 }
 
 
