@@ -53,6 +53,8 @@ class UserServiceTest {
     @Mock
     private UserRepository userRepository;
     @Mock
+    private ResourceOwnershipService resourceOwnershipService;
+    @Mock
     private KnownKeycloakSubRegistry knownKeycloakSubRegistry;
     @Mock
     private TransactionCallbacks transactionCallbacks;

@@ -28,6 +28,7 @@ public class UserService {
     private final UserMapper userMapper;
     private final StorageService storageService;
     private final UserRepository userRepository;
+    private final ResourceOwnershipService resourceOwnershipService;
     private final KnownKeycloakSubRegistry knownKeycloakSubRegistry;
     private final TransactionCallbacks transactionCallbacks;
     private final ApplicationEventPublisher eventPublisher;
@@ -35,6 +36,7 @@ public class UserService {
     @Transactional
     public UserDto update(Long id, UserCreateUpdateDto dto) {
         User user = getEntityById(id);
+        resourceOwnershipService.requireOwnerOfUser(user);
         if (userRepository.existsByEmailAndIdNot(dto.email(), id)) {
             throw new DuplicateResourceException("Пользователь с таким email уже существует");
         }
@@ -68,6 +70,7 @@ public class UserService {
     @Transactional
     public void deleteById(Long id) {
         User user = getEntityById(id);
+        resourceOwnershipService.requireOwnerOfUser(user);
         String keycloakSub = user.getKeycloakSub();
         String avatarFileName = user.getAvatarFileName();
         if (avatarFileName != null && !avatarFileName.isEmpty()) {
@@ -82,6 +85,7 @@ public class UserService {
     @Transactional
     public AvatarResponse uploadAvatar(Long id, MultipartFile file) {
         User user = getEntityById(id);
+        resourceOwnershipService.requireOwnerOfUser(user);
         String avatarFileName = user.getAvatarFileName();
         if (avatarFileName != null && !avatarFileName.isEmpty()) {
             storageService.removeObject(avatarFileName);

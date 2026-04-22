@@ -42,6 +42,8 @@ class FavoriteAdServiceTest {
     @Mock
     private UserService userService;
     @Mock
+    private ResourceOwnershipService resourceOwnershipService;
+    @Mock
     private AdService adService;
 
     @InjectMocks

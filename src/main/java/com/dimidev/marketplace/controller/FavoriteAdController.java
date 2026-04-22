@@ -4,7 +4,6 @@ import com.dimidev.marketplace.controller.api.FavoriteAdApi;
 import com.dimidev.marketplace.dto.ad.AdDto;
 import com.dimidev.marketplace.service.ad.FavoriteAdService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -25,21 +24,18 @@ public class FavoriteAdController implements FavoriteAdApi {
 
     @Override
     @PostMapping("/{adId}")
-    @PreAuthorize("@resourceOwnershipService.isOwnerOfUser(#userId, authentication.name)")
     public void addById(@PathVariable Long userId, @PathVariable Long adId) {
         favoriteAdService.addById(userId, adId);
     }
 
     @Override
     @GetMapping
-    @PreAuthorize("@resourceOwnershipService.isOwnerOfUser(#userId, authentication.name)")
     public List<AdDto> getAll(@PathVariable Long userId) {
         return favoriteAdService.getAll(userId);
     }
 
     @Override
     @DeleteMapping("/{adId}")
-    @PreAuthorize("@resourceOwnershipService.isOwnerOfUser(#userId, authentication.name)")
     public void deleteById(@PathVariable Long userId, @PathVariable Long adId) {
         favoriteAdService.deleteById(userId, adId);
     }

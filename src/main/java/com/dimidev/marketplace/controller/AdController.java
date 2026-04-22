@@ -8,7 +8,6 @@ import com.dimidev.marketplace.model.ad.Condition;
 import com.dimidev.marketplace.model.ad.Status;
 import com.dimidev.marketplace.service.ad.AdService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.http.MediaType;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -34,7 +33,6 @@ public class AdController implements AdApi {
 
     @Override
     @PutMapping(value = "/{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    @PreAuthorize("@resourceOwnershipService.isOwnerOfAd(#id, authentication.name)")
     public AdDto update(@PathVariable Long id,
                         @RequestPart("ad") AdCreateUpdateDto dto,
                         @RequestPart(name = "deleteImageIds", required = false)List<Long> deleteImageIds,
@@ -72,14 +70,12 @@ public class AdController implements AdApi {
 
     @Override
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasRole('ADMIN') or @resourceOwnershipService.isOwnerOfAd(#id, authentication.name)")
     public void deleteById(@PathVariable Long id) {
         adService.deleteById(id);
     }
 
     @Override
     @PatchMapping("/{id}/status")
-    @PreAuthorize("@resourceOwnershipService.isOwnerOfAd(#id, authentication.name)")
     public AdDto patchStatus(@PathVariable Long id, @RequestBody AdStatusUpdateDto dto) {
         return adService.updateStatus(id, dto.status());
     }

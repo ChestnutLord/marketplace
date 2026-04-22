@@ -6,6 +6,7 @@ import com.dimidev.marketplace.model.ad.FavoriteAd;
 import com.dimidev.marketplace.model.ad.FavoriteAdId;
 import com.dimidev.marketplace.model.user.User;
 import com.dimidev.marketplace.repository.FavoriteAdRepository;
+import com.dimidev.marketplace.service.user.ResourceOwnershipService;
 import com.dimidev.marketplace.service.user.UserService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -22,10 +23,12 @@ public class FavoriteAdService {
     private final FavoriteAdRepository favoriteAdRepository;
     private final UserService userService;
     private final AdService adService;
+    private final ResourceOwnershipService resourceOwnershipService;
 
     @Transactional
     public void addById(Long userId, Long adId) {
         User user = userService.getEntityById(userId);
+        resourceOwnershipService.requireOwnerOfUser(user);
         Ad ad = adService.getEntityById(adId);
         FavoriteAdId favoriteAdId = new FavoriteAdId(userId, adId);
         if (favoriteAdRepository.existsById(favoriteAdId)) {
@@ -41,7 +44,8 @@ public class FavoriteAdService {
 
     @Transactional(readOnly = true)
     public List<AdDto> getAll(Long userId) {
-        userService.getEntityById(userId);
+        User user = userService.getEntityById(userId);
+        resourceOwnershipService.requireOwnerOfUser(user);
         return favoriteAdRepository.findAllByIdUserIdOrderByAddedAtDesc(userId).stream()
                 .map(favoriteAd -> favoriteAd.getId().getAdId())
                 .map(adService::getById)
@@ -50,7 +54,8 @@ public class FavoriteAdService {
 
     @Transactional
     public void deleteById(Long userId, Long adId) {
-        userService.getEntityById(userId);
+        User user = userService.getEntityById(userId);
+        resourceOwnershipService.requireOwnerOfUser(user);
         FavoriteAdId favoriteAdId = new FavoriteAdId(userId, adId);
         if (!favoriteAdRepository.existsById(favoriteAdId)) {
             return;

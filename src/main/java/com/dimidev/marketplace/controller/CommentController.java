@@ -5,7 +5,6 @@ import com.dimidev.marketplace.dto.comment.CommentCreateUpdateDto;
 import com.dimidev.marketplace.dto.comment.CommentDto;
 import com.dimidev.marketplace.service.comment.CommentService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -40,7 +39,6 @@ public class CommentController implements CommentApi {
 
     @Override
     @PutMapping("/{id}")
-    @PreAuthorize("@resourceOwnershipService.isOwnerOfComment(#id, authentication.name)")
     public CommentDto update(@PathVariable Long adId,
                              @PathVariable Long id,
                              @RequestBody CommentCreateUpdateDto dto) {
@@ -49,7 +47,6 @@ public class CommentController implements CommentApi {
 
     @Override
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasRole('ADMIN') or @resourceOwnershipService.isOwnerOfComment(#id, authentication.name)")
     public void deleteById(@PathVariable Long adId, @PathVariable Long id) {
         commentService.deleteById(adId, id);
     }
