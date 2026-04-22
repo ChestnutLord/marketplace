@@ -184,7 +184,7 @@ class CategoryControllerTest {
         given(categoryService.changeAndDelete(5L, 7L)).willReturn(expected);
 
         //when
-        var result = mockMvc.perform(post("/v1/categories/change-and-delete")
+        var result = mockMvc.perform(post("/v1/categories/subcategory-replacements")
                 .param("sourceSubcategoryId", "5")
                 .param("targetSubcategoryId", "7"));
 

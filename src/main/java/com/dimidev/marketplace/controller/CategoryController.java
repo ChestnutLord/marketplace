@@ -63,7 +63,7 @@ public class CategoryController implements CategoryApi {
     }
 
     @Override
-    @PostMapping("/change-and-delete")
+    @PostMapping("/subcategory-replacements")
     public CategoryChangeAndDeleteResultDto changeAndDelete(@RequestParam Long sourceSubcategoryId,
                                                             @RequestParam Long targetSubcategoryId) {
         return categoryService.changeAndDelete(sourceSubcategoryId, targetSubcategoryId);

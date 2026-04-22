@@ -38,7 +38,7 @@ public interface CategoryApi {
     @Operation(summary = "Удалить категорию по id")
     void deleteById(@Min(value = 1, message = "id должен быть больше или равен 1") Long id);
 
-    @Operation(summary = "Перенести объявления с подкатегории на другую и удалить исходную подкатегорию")
+    @Operation(summary = "Замена подкатегории: перенос объявлений на целевую и удаление исходной подкатегории")
     CategoryChangeAndDeleteResultDto changeAndDelete(@Positive(message = "sourceSubcategoryId должен быть больше 0") Long sourceSubcategoryId,
                                                      @Positive(message = "targetSubcategoryId должен быть больше 0") Long targetSubcategoryId);
 }

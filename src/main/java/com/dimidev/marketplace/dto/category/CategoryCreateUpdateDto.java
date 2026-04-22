@@ -9,6 +9,5 @@ public record CategoryCreateUpdateDto(
         String name,
         @Positive(message = "ID родительской категории должен быть положительным")
         Long parentId,
-        CategoryStatus status
-) {
+        CategoryStatus status){
 }

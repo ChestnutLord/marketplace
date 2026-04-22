@@ -153,7 +153,7 @@ public class CategoryService {
             );
         }
         categoryRepository.deleteById(sourceSubcategoryId); 
-        log.info("category change-and-delete finished: sourceSubcategoryId={} movedAds={} targetSubcategoryId={}",
+        log.info("category subcategory-replacement finished: sourceSubcategoryId={} movedAds={} targetSubcategoryId={}",
                 sourceSubcategoryId, movedAdsCount, targetSubcategory.getId());
         return new CategoryChangeAndDeleteResultDto(sourceSubcategoryId, targetSubcategory.getId(), movedAdsCount);
     }
