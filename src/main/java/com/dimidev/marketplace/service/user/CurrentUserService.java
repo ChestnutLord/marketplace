@@ -9,6 +9,8 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
+import java.util.Optional;
+
 @Service
 @RequiredArgsConstructor
 public class CurrentUserService {
@@ -27,6 +29,14 @@ public class CurrentUserService {
                     "Пользователь для sub=" + sub + " не найден после JIT provisioning");
         }
         return user;
+    }
+
+    public Optional<Long> getCurrentUserId() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication == null || !authentication.isAuthenticated()) {
+            return Optional.empty();
+        }
+        return userRepository.findByKeycloakSub(authentication.getName()).map(User::getId);
     }
 }
 

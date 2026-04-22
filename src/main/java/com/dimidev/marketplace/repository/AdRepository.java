@@ -47,4 +47,13 @@ public interface AdRepository extends JpaRepository<Ad, Long>, JpaSpecificationE
             nativeQuery = true)
     int reassignCategories(@Param("targetCategoryId") Long targetCategoryId,
                            @Param("sourceCategoryId") Long sourceCategoryId);
+
+    @Query(value = """
+            SELECT ads.*
+            FROM ads
+            WHERE ads.status = 'ACTIVE'
+              AND ads.category_id IN (:categoryIds)
+            ORDER BY ads.created_at DESC
+            """, nativeQuery = true)
+    List<Ad> findRecommendationCandidates(@Param("categoryIds") List<Long> categoryIds);
 }

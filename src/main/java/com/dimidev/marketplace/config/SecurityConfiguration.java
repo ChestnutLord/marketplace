@@ -50,6 +50,9 @@ public class SecurityConfiguration {
                         // LeaderboardController
                         .requestMatchers(HttpMethod.GET, "/api/leaderboard/users", "/api/leaderboard/users/*").permitAll()
 
+                        // RecommendationController
+                        .requestMatchers(HttpMethod.GET, "/api/recommendations").hasRole("USER")
+
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(oauth2 -> oauth2
                         .jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter)));

@@ -21,6 +21,7 @@ import com.dimidev.marketplace.repository.FavoriteAdRepository;
 import com.dimidev.marketplace.service.category.CategoryService;
 import com.dimidev.marketplace.service.leaderboard.LeaderboardActionType;
 import com.dimidev.marketplace.service.outbox.OutboxService;
+import com.dimidev.marketplace.service.recommendation.AdViewTrackingService;
 import com.dimidev.marketplace.service.storage.StorageService;
 import com.dimidev.marketplace.service.user.CurrentUserService;
 import com.dimidev.marketplace.service.user.ResourceOwnershipService;
@@ -59,6 +60,7 @@ public class AdService {
     private final AdImageRepository adImageRepository;
     private final FavoriteAdRepository favoriteAdRepository;
     private final OutboxService outboxService;
+    private final AdViewTrackingService adViewTrackingService;
 
     @Transactional
     public AdDto create(AdCreateUpdateDto dto, List<MultipartFile> images) {
@@ -139,7 +141,9 @@ public class AdService {
     }
 
     public AdDto getById(Long id) {
-        return enrichImageUrls(adMapper.toDto(getEntityById(id)));
+        Ad ad = getEntityById(id);
+        currentUserService.getCurrentUserId().ifPresent(userId -> adViewTrackingService.trackAdView(userId, ad));
+        return enrichImageUrls(adMapper.toDto(ad));
     }
 
     public List<AdDto> getAll(List<Long> categoryIds,
