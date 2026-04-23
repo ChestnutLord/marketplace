@@ -4,6 +4,7 @@ import com.dimidev.marketplace.dto.ad.AdCreateUpdateDto;
 import com.dimidev.marketplace.dto.ad.AdConditionParamDto;
 import com.dimidev.marketplace.dto.ad.AdDto;
 import com.dimidev.marketplace.dto.ad.AdStatusParamDto;
+import org.springframework.data.web.PagedModel;
 import com.dimidev.marketplace.event.AdPriceChangedEvent;
 import com.dimidev.marketplace.event.UserPointsAwardedEvent;
 import com.dimidev.marketplace.event.UserDeletedEvent;
@@ -28,6 +29,9 @@ import com.dimidev.marketplace.service.user.CurrentUserService;
 import com.dimidev.marketplace.service.user.ResourceOwnershipService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.http.HttpStatus;
 import org.springframework.scheduling.annotation.Async;
@@ -150,23 +154,25 @@ public class AdService {
         return adImageService.toDtoWithPublicImageUrls(ad);
     }
 
-    public List<AdDto> getAll(List<Long> categoryIds,
-                              BigDecimal priceFrom,
-                              BigDecimal priceTo,
-                              AdConditionParamDto condition,
-                              String query) {
+    public PagedModel<AdDto> getAll(List<Long> categoryIds,
+                                    BigDecimal priceFrom,
+                                    BigDecimal priceTo,
+                                    AdConditionParamDto condition,
+                                    String query,
+                                    int page,
+                                    int size) {
+        Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "createdAt"));
         Condition modelCondition = adQueryParamMapper.toModel(condition);
         if (query != null && !query.isBlank()) {
-            List<Ad> ads = adRepository.searchWithFts(
+            var adsPage = adRepository.searchWithFts(
                     (categoryIds == null || categoryIds.isEmpty()) ? null : categoryIds,
                     priceFrom,
                     priceTo,
                     modelCondition != null ? modelCondition.name() : null,
-                    query
+                    query,
+                    pageable
             );
-            return ads.stream()
-                    .map(adImageService::toDtoWithPublicImageUrls)
-                    .toList();
+            return toPageResponse(adsPage);
         }
 
         Specification<Ad> spec = Specification
@@ -175,17 +181,18 @@ public class AdService {
                 .and(priceGreaterThanOrEqual(priceFrom))
                 .and(priceLessThanOrEqual(priceTo))
                 .and(hasCondition(modelCondition));
-        return adRepository.findAll(spec).stream()
-                .map(adImageService::toDtoWithPublicImageUrls)
-                .toList();
+        return toPageResponse(adRepository.findAll(spec, pageable));
     }
 
-    public List<AdDto> getAllByUserId(Long id,
-                                      List<Long> categoryIds,
-                                      BigDecimal priceFrom,
-                                      BigDecimal priceTo,
-                                      AdConditionParamDto condition,
-                                      List<AdStatusParamDto> statuses) {
+    public PagedModel<AdDto> getAllByUserId(Long id,
+                                            List<Long> categoryIds,
+                                            BigDecimal priceFrom,
+                                            BigDecimal priceTo,
+                                            AdConditionParamDto condition,
+                                            List<AdStatusParamDto> statuses,
+                                            int page,
+                                            int size) {
+        Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "createdAt"));
         Condition modelCondition = adQueryParamMapper.toModel(condition);
         List<Status> modelStatuses = statuses == null
                 ? null
@@ -200,9 +207,11 @@ public class AdService {
                 .and(priceLessThanOrEqual(priceTo))
                 .and(hasCondition(modelCondition))
                 .and(hasStatuses(modelStatuses));
-        return adRepository.findAll(spec).stream()
-                .map(adImageService::toDtoWithPublicImageUrls)
-                .toList();
+        return toPageResponse(adRepository.findAll(spec, pageable));
+    }
+
+    private PagedModel<AdDto> toPageResponse(org.springframework.data.domain.Page<Ad> page) {
+        return new PagedModel<>(page.map(adImageService::toDtoWithPublicImageUrls));
     }
 
     @Transactional

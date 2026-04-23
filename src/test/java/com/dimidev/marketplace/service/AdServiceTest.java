@@ -12,6 +12,7 @@ import com.dimidev.marketplace.dto.ad.AdCreateUpdateDto;
 import com.dimidev.marketplace.dto.ad.AdConditionParamDto;
 import com.dimidev.marketplace.dto.ad.AdDto;
 import com.dimidev.marketplace.dto.ad.AdStatusParamDto;
+import org.springframework.data.web.PagedModel;
 import com.dimidev.marketplace.dto.image.ImageDto;
 import com.dimidev.marketplace.event.UserDeletedEvent;
 import com.dimidev.marketplace.exception.ApiException;
@@ -38,6 +39,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mapstruct.factory.Mappers;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.web.multipart.MultipartFile;
@@ -218,17 +220,17 @@ class AdServiceTest {
     void givenNonBlankSearchQuery_whenGetAll_thenUsesFullTextSearch() {
         //given
         Ad ad = DataUtils.newAd(null, null, "t", "d", BigDecimal.ONE, Condition.NEW, Status.ACTIVE);
-        given(adRepository.searchWithFts(any(), any(), any(), any(), eq("phone")))
-                .willReturn(List.of(ad));
+        given(adRepository.searchWithFts(any(), any(), any(), any(), eq("phone"), any(Pageable.class)))
+                .willReturn(new org.springframework.data.domain.PageImpl<>(List.of(ad)));
         given(adMapper.toDto(ad)).willReturn(adDtoListMappingStub());
 
         //when
-        List<AdDto> list = adService.getAll(null, null, null, null, "phone");
+        PagedModel<AdDto> page = adService.getAll(null, null, null, null, "phone", 0, 20);
 
         //then
-        assertThat(list).hasSize(1);
-        verify(adRepository).searchWithFts(any(), any(), any(), any(), eq("phone"));
-        verify(adRepository, never()).findAll(ArgumentMatchers.<Specification<Ad>>any());
+        assertThat(page.getContent()).hasSize(1);
+        verify(adRepository).searchWithFts(any(), any(), any(), any(), eq("phone"), any(Pageable.class));
+        verify(adRepository, never()).findAll(ArgumentMatchers.<Specification<Ad>>any(), any(Pageable.class));
     }
 
     @Test
@@ -236,16 +238,16 @@ class AdServiceTest {
     void givenBlankSearchQuery_whenGetAll_thenUsesSpecification() {
         //given
         Ad ad = DataUtils.newAd(null, null, "t", "d", BigDecimal.ONE, Condition.NEW, Status.ACTIVE);
-        given(adRepository.findAll(ArgumentMatchers.<Specification<Ad>>any())).willReturn(List.of(ad));
+        given(adRepository.findAll(ArgumentMatchers.<Specification<Ad>>any(), any(Pageable.class))).willReturn(new org.springframework.data.domain.PageImpl<>(List.of(ad)));
         given(adMapper.toDto(ad)).willReturn(adDtoListMappingStub());
 
         //when
-        List<AdDto> list = adService.getAll(null, null, null, null, "   ");
+        PagedModel<AdDto> page = adService.getAll(null, null, null, null, "   ", 0, 20);
 
         //then
-        assertThat(list).hasSize(1);
-        verify(adRepository).findAll(ArgumentMatchers.<Specification<Ad>>any());
-        verify(adRepository, never()).searchWithFts(any(), any(), any(), any(), any());
+        assertThat(page.getContent()).hasSize(1);
+        verify(adRepository).findAll(ArgumentMatchers.<Specification<Ad>>any(), any(Pageable.class));
+        verify(adRepository, never()).searchWithFts(any(), any(), any(), any(), any(), any(Pageable.class));
     }
 
     @Test
@@ -253,14 +255,14 @@ class AdServiceTest {
     void givenAuthorIdFilter_whenGetAllByUserId_thenReturnsMappedAds() {
         //given
         Ad ad = DataUtils.newAd(null, null, "t", "d", BigDecimal.ONE, Condition.NEW, Status.ACTIVE);
-        given(adRepository.findAll(ArgumentMatchers.<Specification<Ad>>any())).willReturn(List.of(ad));
+        given(adRepository.findAll(ArgumentMatchers.<Specification<Ad>>any(), any(Pageable.class))).willReturn(new org.springframework.data.domain.PageImpl<>(List.of(ad)));
         given(adMapper.toDto(ad)).willReturn(adDtoListMappingStub());
 
         //when
-        List<AdDto> list = adService.getAllByUserId(5L, null, null, null, null, null);
+        PagedModel<AdDto> page = adService.getAllByUserId(5L, null, null, null, null, null, 0, 20);
 
         //then
-        assertThat(list).hasSize(1);
+        assertThat(page.getContent()).hasSize(1);
     }
 
     @Test

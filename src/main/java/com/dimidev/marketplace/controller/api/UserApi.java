@@ -9,12 +9,12 @@ import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.parameters.RequestBody;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 
+import org.springframework.data.web.PagedModel;
 import org.springframework.http.MediaType;
 import org.springframework.web.multipart.MultipartFile;
-
-import java.util.List;
 
 @Tag(name = "Users", description = "Управление пользователями")
 public interface UserApi {
@@ -27,7 +27,9 @@ public interface UserApi {
     UserDto getById(@Min(value = 1, message = "id должен быть больше или равен 1") Long id);
 
     @Operation(summary = "Получить всех пользователей")
-    List<UserDto> getAll();
+    PagedModel<UserDto> getAll(@Min(value = 0, message = "page должен быть больше или равен 0") int page,
+                               @Min(value = 1, message = "size должен быть больше или равен 1")
+                               @Max(value = 100, message = "size должен быть меньше или равен 100") int size);
 
     @Operation(summary = "Удалить пользователя по id")
     void deleteById(@Min(value = 1, message = "id должен быть больше или равен 1") Long id);

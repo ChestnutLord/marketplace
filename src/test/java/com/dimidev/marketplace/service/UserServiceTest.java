@@ -11,6 +11,7 @@ import com.dimidev.marketplace.service.user.*;
 import com.dimidev.marketplace.dto.user.AvatarResponse;
 import com.dimidev.marketplace.dto.user.UserCreateUpdateDto;
 import com.dimidev.marketplace.dto.user.UserDto;
+import org.springframework.data.web.PagedModel;
 import com.dimidev.marketplace.event.UserDeletedEvent;
 import com.dimidev.marketplace.exception.DuplicateResourceException;
 import com.dimidev.marketplace.exception.NotFoundException;
@@ -30,6 +31,8 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
 import org.springframework.mock.web.MockMultipartFile;
 
 import java.util.List;
@@ -164,15 +167,15 @@ class UserServiceTest {
     void givenUsersInRepository_whenGetAll_thenMapsAllToDtos() {
         //given
         User u = DataUtils.getJohnDoeTransient();
-        given(userRepository.findAll()).willReturn(List.of(u));
-        given(userMapper.toListDto(List.of(u))).willReturn(List.of(new UserDto(1L, "a", "b", null, null, "e@e.com",
-                "+7(999)111-22-33", Role.USER.name(), TimeZones.nowMoscowZoned())));
+        given(userRepository.findAll(any(Pageable.class))).willReturn(new PageImpl<>(List.of(u)));
+        given(userMapper.toDto(u)).willReturn(new UserDto(1L, "a", "b", null, null, "e@e.com",
+                "+7(999)111-22-33", Role.USER.name(), TimeZones.nowMoscowZoned()));
 
         //when
-        List<UserDto> all = userService.getAll();
+        PagedModel<UserDto> all = userService.getAll(0, 20);
 
         //then
-        assertThat(all).hasSize(1);
+        assertThat(all.getContent()).hasSize(1);
     }
 
     @Test

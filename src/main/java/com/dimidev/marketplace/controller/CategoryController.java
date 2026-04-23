@@ -8,10 +8,9 @@ import com.dimidev.marketplace.dto.category.CategoryStatusUpdateDto;
 import com.dimidev.marketplace.service.category.CategoryService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.web.PagedModel;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
 
 @RestController
 @RequestMapping("/v1/categories")
@@ -52,16 +51,19 @@ public class CategoryController implements CategoryApi {
 
     @Override
     @GetMapping("/parents")
-    public List<CategoryDto> getAllParentCats() {
+    public PagedModel<CategoryDto> getAllParentCats(@RequestParam(defaultValue = "0") int page,
+                                                    @RequestParam(defaultValue = "20") int size) {
         log.info("Получен запрос на получение родительских категорий");
-        return categoryService.getAllParentCats();
+        return categoryService.getAllParentCats(page, size);
     }
 
     @Override
     @GetMapping("/parents/{parentId}")
-    public List<CategoryDto> getAllSubcatsByParentId(@PathVariable Long parentId) {
+    public PagedModel<CategoryDto> getAllSubcatsByParentId(@PathVariable Long parentId,
+                                                           @RequestParam(defaultValue = "0") int page,
+                                                           @RequestParam(defaultValue = "20") int size) {
         log.info("Получен запрос на получение подкатегорий по parentId={}", parentId);
-        return categoryService.getAllSubcatsByParentId(parentId);
+        return categoryService.getAllSubcatsByParentId(parentId, page, size);
     }
 
     @Override

@@ -10,6 +10,7 @@ import com.dimidev.marketplace.service.storage.*;
 import com.dimidev.marketplace.service.user.*;
 import com.dimidev.marketplace.dto.category.CategoryCreateUpdateDto;
 import com.dimidev.marketplace.dto.category.CategoryDto;
+import org.springframework.data.web.PagedModel;
 import com.dimidev.marketplace.exception.ApiException;
 import com.dimidev.marketplace.exception.NotFoundException;
 import com.dimidev.marketplace.mapper.CategoryMapper;
@@ -25,6 +26,8 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
 
 import java.util.List;
 import java.util.Optional;
@@ -267,14 +270,15 @@ class CategoryServiceTest {
         //given
         List<Category> list = List.of(DataUtils.newRootCategory("Root"));
         given(resourceOwnershipService.isCurrentUserAdmin()).willReturn(false);
-        given(categoryRepository.findByParentIsNullAndStatus(CategoryStatus.ACTIVE)).willReturn(list);
-        given(categoryMapper.toListDto(list)).willReturn(List.of(new CategoryDto(1L, "Root", null, CategoryStatus.ACTIVE)));
+        given(categoryRepository.findByParentIsNullAndStatus(org.mockito.ArgumentMatchers.eq(CategoryStatus.ACTIVE), any(Pageable.class)))
+                .willReturn(new PageImpl<>(list));
+        given(categoryMapper.toDto(any(Category.class))).willReturn(new CategoryDto(1L, "Root", null, CategoryStatus.ACTIVE));
 
         //when
-        List<CategoryDto> result = categoryService.getAllParentCats();
+        PagedModel<CategoryDto> result = categoryService.getAllParentCats(0, 20);
 
         //then
-        assertThat(result).hasSize(1);
+        assertThat(result.getContent()).hasSize(1);
     }
 
     @Test
@@ -283,14 +287,15 @@ class CategoryServiceTest {
         //given
         List<Category> list = List.of(DataUtils.newCategory(2L, "Sub"));
         given(resourceOwnershipService.isCurrentUserAdmin()).willReturn(false);
-        given(categoryRepository.findByParentIdAndStatus(5L, CategoryStatus.ACTIVE)).willReturn(list);
-        given(categoryMapper.toListDto(list)).willReturn(List.of(new CategoryDto(2L, "Sub", 5L, CategoryStatus.ACTIVE)));
+        given(categoryRepository.findByParentIdAndStatus(org.mockito.ArgumentMatchers.eq(5L), org.mockito.ArgumentMatchers.eq(CategoryStatus.ACTIVE), any(Pageable.class)))
+                .willReturn(new PageImpl<>(list));
+        given(categoryMapper.toDto(any(Category.class))).willReturn(new CategoryDto(2L, "Sub", 5L, CategoryStatus.ACTIVE));
 
         //when
-        List<CategoryDto> result = categoryService.getAllSubcatsByParentId(5L);
+        PagedModel<CategoryDto> result = categoryService.getAllSubcatsByParentId(5L, 0, 20);
 
         //then
-        assertThat(result).hasSize(1);
+        assertThat(result.getContent()).hasSize(1);
     }
 
     @Test

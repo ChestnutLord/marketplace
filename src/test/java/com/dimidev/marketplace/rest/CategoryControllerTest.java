@@ -20,6 +20,9 @@ import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.boot.autoconfigure.ImportAutoConfiguration;
 import org.springframework.boot.cache.autoconfigure.CacheAutoConfiguration;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.web.PagedModel;
 
 import java.util.List;
 
@@ -132,35 +135,37 @@ class CategoryControllerTest {
     @DisplayName("getAllParentCats returns parent categories")
     void givenRequest_whenGetAllParentCats_thenReturnsCategories() throws Exception {
         //given
-        List<CategoryDto> expected = List.of(new CategoryDto(1L, "Electronics", null, CategoryStatus.ACTIVE));
-        given(categoryService.getAllParentCats()).willReturn(expected);
+        List<CategoryDto> content = List.of(new CategoryDto(1L, "Electronics", null, CategoryStatus.ACTIVE));
+        PagedModel<CategoryDto> expected = new PagedModel<>(new PageImpl<>(content, PageRequest.of(0, 20), 1));
+        given(categoryService.getAllParentCats(0, 20)).willReturn(expected);
 
         //when
         var result = mockMvc.perform(get("/v1/categories/parents"));
 
         //then
         result.andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].id").value(1))
-                .andExpect(jsonPath("$[0].name").value("Electronics"));
-        verify(categoryService).getAllParentCats();
+                .andExpect(jsonPath("$.content[0].id").value(1))
+                .andExpect(jsonPath("$.content[0].name").value("Electronics"));
+        verify(categoryService).getAllParentCats(0, 20);
     }
 
     @Test
     @DisplayName("getAllSubcatsByParentId returns subcategories")
     void givenParentId_whenGetAllSubcatsByParentId_thenReturnsSubcategories() throws Exception {
         //given
-        List<CategoryDto> expected = List.of(new CategoryDto(4L, "Smartphones", 1L, CategoryStatus.ACTIVE));
-        given(categoryService.getAllSubcatsByParentId(1L)).willReturn(expected);
+        List<CategoryDto> content = List.of(new CategoryDto(4L, "Smartphones", 1L, CategoryStatus.ACTIVE));
+        PagedModel<CategoryDto> expected = new PagedModel<>(new PageImpl<>(content, PageRequest.of(0, 20), 1));
+        given(categoryService.getAllSubcatsByParentId(1L, 0, 20)).willReturn(expected);
 
         //when
         var result = mockMvc.perform(get("/v1/categories/parents/{parentId}", 1L));
 
         //then
         result.andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].id").value(4))
-                .andExpect(jsonPath("$[0].name").value("Smartphones"))
-                .andExpect(jsonPath("$[0].parentId").value(1));
-        verify(categoryService).getAllSubcatsByParentId(1L);
+                .andExpect(jsonPath("$.content[0].id").value(4))
+                .andExpect(jsonPath("$.content[0].name").value("Smartphones"))
+                .andExpect(jsonPath("$.content[0].parentId").value(1));
+        verify(categoryService).getAllSubcatsByParentId(1L, 0, 20);
     }
 
     @Test

@@ -10,6 +10,7 @@ import com.dimidev.marketplace.service.ad.AdService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.MediaType;
+import org.springframework.data.web.PagedModel;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -53,25 +54,29 @@ public class AdController implements AdApi {
 
     @Override
     @GetMapping
-    public List<AdDto> getAll(@RequestParam(required = false) List<Long> categoryIds,
-                              @RequestParam(required = false) BigDecimal priceFrom,
-                              @RequestParam(required = false) BigDecimal priceTo,
-                              @RequestParam(required = false) AdConditionParamDto condition,
-                              @RequestParam(required = false) String query) {
+    public PagedModel<AdDto> getAll(@RequestParam(required = false) List<Long> categoryIds,
+                                    @RequestParam(required = false) BigDecimal priceFrom,
+                                    @RequestParam(required = false) BigDecimal priceTo,
+                                    @RequestParam(required = false) AdConditionParamDto condition,
+                                    @RequestParam(required = false) String query,
+                                    @RequestParam(defaultValue = "0") int page,
+                                    @RequestParam(defaultValue = "20") int size) {
         log.info("Получен запрос на получение списка ad");
-        return adService.getAll(categoryIds, priceFrom, priceTo, condition, query);
+        return adService.getAll(categoryIds, priceFrom, priceTo, condition, query, page, size);
     }
 
     @Override
     @GetMapping("/users/{id}")
-    public List<AdDto> getAllByUserId(@PathVariable Long id,
-                                      @RequestParam(required = false) List<Long> categoryIds,
-                                      @RequestParam(required = false) BigDecimal priceFrom,
-                                      @RequestParam(required = false) BigDecimal priceTo,
-                                      @RequestParam(required = false) AdConditionParamDto condition,
-                                      @RequestParam(required = false) List<AdStatusParamDto> statuses) {
+    public PagedModel<AdDto> getAllByUserId(@PathVariable Long id,
+                                            @RequestParam(required = false) List<Long> categoryIds,
+                                            @RequestParam(required = false) BigDecimal priceFrom,
+                                            @RequestParam(required = false) BigDecimal priceTo,
+                                            @RequestParam(required = false) AdConditionParamDto condition,
+                                            @RequestParam(required = false) List<AdStatusParamDto> statuses,
+                                            @RequestParam(defaultValue = "0") int page,
+                                            @RequestParam(defaultValue = "20") int size) {
         log.info("Получен запрос на получение списка ad пользователя id={}", id);
-        return adService.getAllByUserId(id, categoryIds, priceFrom, priceTo, condition, statuses);
+        return adService.getAllByUserId(id, categoryIds, priceFrom, priceTo, condition, statuses, page, size);
     }
 
 

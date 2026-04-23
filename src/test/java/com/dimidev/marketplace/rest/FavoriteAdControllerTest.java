@@ -17,6 +17,9 @@ import org.springframework.boot.cache.autoconfigure.CacheAutoConfiguration;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.web.PagedModel;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -61,23 +64,24 @@ class FavoriteAdControllerTest {
     void givenUserId_whenGetAll_thenReturnsFavoriteAds() throws Exception {
         //given
         var now = TimeZones.nowMoscowZoned();
-        List<AdDto> expected = List.of(
+        List<AdDto> content = List.of(
                 new AdDto(11L, "Bike", 5L, 2L, "Fast bike", BigDecimal.valueOf(300),
                         Condition.USED, Status.INACTIVE, now, null),
                 new AdDto(4L, "Phone", 6L, 3L, "Good phone", BigDecimal.valueOf(100),
                         Condition.NEW, Status.ACTIVE, now.minusDays(1), null)
         );
-        given(favoriteAdService.getAll(7L)).willReturn(expected);
+        PagedModel<AdDto> expected = new PagedModel<>(new PageImpl<>(content, PageRequest.of(0, 20), 2));
+        given(favoriteAdService.getAll(7L, 0, 20)).willReturn(expected);
 
         //when
         var result = mockMvc.perform(get("/v1/users/{userId}/favorites", 7L));
 
         //then
         result.andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].id").value(11))
-                .andExpect(jsonPath("$[0].title").value("Bike"))
-                .andExpect(jsonPath("$[1].id").value(4));
-        verify(favoriteAdService).getAll(7L);
+                .andExpect(jsonPath("$.content[0].id").value(11))
+                .andExpect(jsonPath("$.content[0].title").value("Bike"))
+                .andExpect(jsonPath("$.content[1].id").value(4));
+        verify(favoriteAdService).getAll(7L, 0, 20);
     }
 
     @Test

@@ -1,6 +1,8 @@
 package com.dimidev.marketplace.repository;
 
 import com.dimidev.marketplace.model.ad.Ad;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Modifying;
@@ -25,12 +27,31 @@ public interface AdRepository extends JpaRepository<Ad, Long>, JpaSpecificationE
               AND (CAST(:query AS text) IS NULL OR ads.search_vector @@ plainto_tsquery('russian', :query))
             ORDER BY ads.created_at DESC
             """,
+            countQuery = """
+            SELECT COUNT(ads.id)
+            FROM ads AS ads
+            WHERE ads.status = 'ACTIVE'
+              AND (CAST(:categoryIds AS bigint[]) IS NULL OR ads.category_id = ANY(CAST(:categoryIds AS bigint[])))
+              AND (CAST(:priceFrom AS numeric) IS NULL OR ads.price >= :priceFrom)
+              AND (CAST(:priceTo AS numeric) IS NULL OR ads.price <= :priceTo)
+              AND (:itemCondition IS NULL OR ads.condition = :itemCondition)
+              AND (CAST(:query AS text) IS NULL OR ads.search_vector @@ plainto_tsquery('russian', :query))
+            """,
             nativeQuery = true)
-    List<Ad> searchWithFts(@Param("categoryIds") List<Long> categoryIds,
+    Page<Ad> searchWithFts(@Param("categoryIds") List<Long> categoryIds,
                            @Param("priceFrom") BigDecimal priceFrom,
                            @Param("priceTo") BigDecimal priceTo,
                            @Param("itemCondition") String itemCondition,
-                           @Param("query") String query);
+                           @Param("query") String query,
+                           Pageable pageable);
+
+    default List<Ad> searchWithFts(List<Long> categoryIds,
+                                   BigDecimal priceFrom,
+                                   BigDecimal priceTo,
+                                   String itemCondition,
+                                   String query) {
+        return searchWithFts(categoryIds, priceFrom, priceTo, itemCondition, query, Pageable.unpaged()).getContent();
+    }
 
     List<Ad> findAllByAuthorId(Long id);
 

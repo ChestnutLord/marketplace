@@ -7,12 +7,11 @@ import com.dimidev.marketplace.dto.user.UserDto;
 import com.dimidev.marketplace.service.user.UserService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.web.PagedModel;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.http.MediaType;
-
-import java.util.List;
 
 @RestController
 @RequestMapping("/v1/users")
@@ -39,9 +38,10 @@ public class UserController implements UserApi {
 
     @Override
     @GetMapping
-    public List<UserDto> getAll() {
+    public PagedModel<UserDto> getAll(@RequestParam(defaultValue = "0") int page,
+                                      @RequestParam(defaultValue = "20") int size) {
         log.info("Получен запрос на получение списка пользователей");
-        return userService.getAll();
+        return userService.getAll(page, size);
     }
 
     @Override

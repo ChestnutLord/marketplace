@@ -21,6 +21,9 @@ import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.boot.autoconfigure.ImportAutoConfiguration;
 import org.springframework.boot.cache.autoconfigure.CacheAutoConfiguration;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.web.PagedModel;
 
 import java.util.List;
 
@@ -93,18 +96,19 @@ class UserControllerTest {
     @DisplayName("getAll returns all users")
     void givenRequest_whenGetAll_thenReturnsUsers() throws Exception {
         //given
-        List<UserDto> expected = List.of(new UserDto(1L, "Ivan", "Ivanov", null, null, "ivan@mail.com",
+        List<UserDto> content = List.of(new UserDto(1L, "Ivan", "Ivanov", null, null, "ivan@mail.com",
                 "+7(999)123-45-67", Role.USER.name(), TimeZones.nowMoscowZoned()));
-        given(userService.getAll()).willReturn(expected);
+        PagedModel<UserDto> expected = new PagedModel<>(new PageImpl<>(content, PageRequest.of(0, 20), 1));
+        given(userService.getAll(0, 20)).willReturn(expected);
 
         //when
         var result = mockMvc.perform(get("/v1/users"));
 
         //then
         result.andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].id").value(1))
-                .andExpect(jsonPath("$[0].firstName").value("Ivan"));
-        verify(userService).getAll();
+                .andExpect(jsonPath("$.content[0].id").value(1))
+                .andExpect(jsonPath("$.content[0].firstName").value("Ivan"));
+        verify(userService).getAll(0, 20);
     }
 
     @Test

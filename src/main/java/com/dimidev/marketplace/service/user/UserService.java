@@ -3,6 +3,7 @@ package com.dimidev.marketplace.service.user;
 import com.dimidev.marketplace.dto.user.AvatarResponse;
 import com.dimidev.marketplace.dto.user.UserCreateUpdateDto;
 import com.dimidev.marketplace.dto.user.UserDto;
+import org.springframework.data.web.PagedModel;
 import com.dimidev.marketplace.event.UserDeletedEvent;
 import com.dimidev.marketplace.exception.DuplicateResourceException;
 import com.dimidev.marketplace.exception.NotFoundException;
@@ -14,6 +15,8 @@ import com.dimidev.marketplace.service.storage.StorageService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -56,10 +59,10 @@ public class UserService {
         return enrichImageUrls(userMapper.toDto(getEntityById(id)));
     }
 
-    public List<UserDto> getAll() {
-        return userMapper.toListDto(userRepository.findAll()).stream()
-                .map(this::enrichImageUrls)
-                .toList();
+    public PagedModel<UserDto> getAll(int page, int size) {
+        var usersPage = userRepository.findAll(PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "createdAt")));
+        var dtoPage = usersPage.map(user -> enrichImageUrls(userMapper.toDto(user)));
+        return new PagedModel<>(dtoPage);
     }
 
     public User getEntityById(Long id) {

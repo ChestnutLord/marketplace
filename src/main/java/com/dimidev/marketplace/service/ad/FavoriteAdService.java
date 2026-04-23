@@ -1,6 +1,7 @@
 package com.dimidev.marketplace.service.ad;
 
 import com.dimidev.marketplace.dto.ad.AdDto;
+import org.springframework.data.web.PagedModel;
 import com.dimidev.marketplace.model.ad.Ad;
 import com.dimidev.marketplace.model.ad.FavoriteAd;
 import com.dimidev.marketplace.model.ad.FavoriteAdId;
@@ -10,6 +11,8 @@ import com.dimidev.marketplace.service.user.ResourceOwnershipService;
 import com.dimidev.marketplace.service.user.UserService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -43,13 +46,23 @@ public class FavoriteAdService {
     }
 
     @Transactional(readOnly = true)
-    public List<AdDto> getAll(Long userId) {
+    public PagedModel<AdDto> getAll(Long userId, int page, int size) {
         User user = userService.getEntityById(userId);
         resourceOwnershipService.requireOwnerOfUser(user);
-        return favoriteAdRepository.findAllByIdUserIdOrderByAddedAtDesc(userId).stream()
+        var favoritesPage = favoriteAdRepository.findAllByIdUserIdOrderByAddedAtDesc(
+                        userId,
+                        PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "addedAt"))
+                );
+        var content = favoritesPage.stream()
                 .map(favoriteAd -> favoriteAd.getId().getAdId())
                 .map(adService::getById)
                 .toList();
+        var pageResult = new org.springframework.data.domain.PageImpl<>(
+                content,
+                favoritesPage.getPageable(),
+                favoritesPage.getTotalElements()
+        );
+        return new PagedModel<>(pageResult);
     }
 
     @Transactional

@@ -24,6 +24,9 @@ import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.boot.autoconfigure.ImportAutoConfiguration;
 import org.springframework.boot.cache.autoconfigure.CacheAutoConfiguration;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.web.PagedModel;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.math.BigDecimal;
@@ -137,10 +140,11 @@ class AdControllerTest {
         //given
         List<Long> categoryIds = List.of(1L, 2L);
         ZonedDateTime t3 = TimeZones.nowMoscowZoned();
-        List<AdDto> expected = List.of(
+        List<AdDto> content = List.of(
                 new AdDto(1L, "Phone", 2L, 1L, "Good", BigDecimal.TEN, Condition.NEW, Status.ACTIVE, t3,
                         null));
-        given(adService.getAll(categoryIds, BigDecimal.ONE, BigDecimal.TEN, AdConditionParamDto.NEW, "phone")).willReturn(expected);
+        PagedModel<AdDto> expected = new PagedModel<>(new PageImpl<>(content, PageRequest.of(0, 20), 1));
+        given(adService.getAll(categoryIds, BigDecimal.ONE, BigDecimal.TEN, AdConditionParamDto.NEW, "phone", 0, 20)).willReturn(expected);
 
         //when
         var result = mockMvc.perform(get("/v1/ads")
@@ -152,9 +156,9 @@ class AdControllerTest {
 
         //then
         result.andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].id").value(1))
-                .andExpect(jsonPath("$[0].title").value("Phone"));
-        verify(adService).getAll(categoryIds, BigDecimal.ONE, BigDecimal.TEN, AdConditionParamDto.NEW, "phone");
+                .andExpect(jsonPath("$.content[0].id").value(1))
+                .andExpect(jsonPath("$.content[0].title").value("Phone"));
+        verify(adService).getAll(categoryIds, BigDecimal.ONE, BigDecimal.TEN, AdConditionParamDto.NEW, "phone", 0, 20);
     }
 
     @Test
@@ -164,9 +168,10 @@ class AdControllerTest {
         List<Long> categoryIds = List.of(4L);
         List<AdStatusParamDto> statuses = List.of(AdStatusParamDto.ACTIVE, AdStatusParamDto.INACTIVE);
         ZonedDateTime t4 = TimeZones.nowMoscowZoned();
-        List<AdDto> expected = List.of(new AdDto(11L, "Bike", 7L, 4L, "Fast", BigDecimal.valueOf(300),
+        List<AdDto> content = List.of(new AdDto(11L, "Bike", 7L, 4L, "Fast", BigDecimal.valueOf(300),
                 Condition.USED, Status.ACTIVE, t4, null));
-        given(adService.getAllByUserId(7L, categoryIds, BigDecimal.ONE, BigDecimal.valueOf(1000), AdConditionParamDto.USED, statuses))
+        PagedModel<AdDto> expected = new PagedModel<>(new PageImpl<>(content, PageRequest.of(0, 20), 1));
+        given(adService.getAllByUserId(7L, categoryIds, BigDecimal.ONE, BigDecimal.valueOf(1000), AdConditionParamDto.USED, statuses, 0, 20))
                 .willReturn(expected);
 
         //when
@@ -179,9 +184,9 @@ class AdControllerTest {
 
         //then
         result.andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].id").value(11))
-                .andExpect(jsonPath("$[0].authorId").value(7));
-        verify(adService).getAllByUserId(7L, categoryIds, BigDecimal.ONE, BigDecimal.valueOf(1000), AdConditionParamDto.USED, statuses);
+                .andExpect(jsonPath("$.content[0].id").value(11))
+                .andExpect(jsonPath("$.content[0].authorId").value(7));
+        verify(adService).getAllByUserId(7L, categoryIds, BigDecimal.ONE, BigDecimal.valueOf(1000), AdConditionParamDto.USED, statuses, 0, 20);
     }
 
     @Test

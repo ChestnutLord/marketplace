@@ -9,6 +9,7 @@ import com.dimidev.marketplace.service.outbox.*;
 import com.dimidev.marketplace.service.storage.*;
 import com.dimidev.marketplace.service.user.*;
 import com.dimidev.marketplace.dto.ad.AdDto;
+import org.springframework.data.web.PagedModel;
 import com.dimidev.marketplace.model.ad.Ad;
 import com.dimidev.marketplace.model.category.Category;
 import com.dimidev.marketplace.model.ad.Condition;
@@ -25,6 +26,8 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -106,8 +109,8 @@ class FavoriteAdServiceTest {
         FavoriteAd firstFavorite = new FavoriteAd(new FavoriteAdId(5L, 3L), owner, firstAd, TimeZones.nowMoscowLocal());
         FavoriteAd secondFavorite = new FavoriteAd(new FavoriteAdId(5L, 4L), owner, secondAd, TimeZones.nowMoscowLocal().minusDays(1));
         given(userService.getEntityById(5L)).willReturn(owner);
-        given(favoriteAdRepository.findAllByIdUserIdOrderByAddedAtDesc(5L))
-                .willReturn(List.of(firstFavorite, secondFavorite));
+        given(favoriteAdRepository.findAllByIdUserIdOrderByAddedAtDesc(org.mockito.ArgumentMatchers.eq(5L), org.mockito.ArgumentMatchers.any(Pageable.class)))
+                .willReturn(new PageImpl<>(List.of(firstFavorite, secondFavorite)));
 
         var now = TimeZones.nowMoscowZoned();
         given(adService.getById(3L)).willReturn(new AdDto(3L, "Bike", 9L, 2L, "desc",
@@ -116,12 +119,12 @@ class FavoriteAdServiceTest {
                 BigDecimal.ONE, Condition.NEW, Status.INACTIVE, now, null));
 
         //when
-        List<AdDto> result = favoriteAdService.getAll(5L);
+        PagedModel<AdDto> result = favoriteAdService.getAll(5L, 0, 20);
 
         //then
-        assertThat(result).hasSize(2);
-        assertThat(result.getFirst().id()).isEqualTo(3L);
-        assertThat(result.get(1).id()).isEqualTo(4L);
+        assertThat(result.getContent()).hasSize(2);
+        assertThat(result.getContent().getFirst().id()).isEqualTo(3L);
+        assertThat(result.getContent().get(1).id()).isEqualTo(4L);
         verify(adService).getById(3L);
         verify(adService).getById(4L);
     }

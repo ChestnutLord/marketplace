@@ -7,9 +7,9 @@ import com.dimidev.marketplace.dto.category.CategoryStatusUpdateDto;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
-
-import java.util.List;
+import org.springframework.data.web.PagedModel;
 
 @Tag(name = "Categories", description = "Управление категориями")
 public interface CategoryApi {
@@ -29,10 +29,15 @@ public interface CategoryApi {
     CategoryDto getById(@Min(value = 1, message = "id должен быть больше или равен 1") Long id);
 
     @Operation(summary = "Получить все родительские категории")
-    List<CategoryDto> getAllParentCats();
+    PagedModel<CategoryDto> getAllParentCats(@Min(value = 0, message = "page должен быть больше или равен 0") int page,
+                                             @Min(value = 1, message = "size должен быть больше или равен 1")
+                                             @Max(value = 100, message = "size должен быть меньше или равен 100") int size);
 
     @Operation(summary = "Получить все под-категории по id родительской категории")
-    List<CategoryDto> getAllSubcatsByParentId(@Min(value = 1, message = "parentId должен быть больше или равен 1") Long parentId);
+    PagedModel<CategoryDto> getAllSubcatsByParentId(@Min(value = 1, message = "parentId должен быть больше или равен 1") Long parentId,
+                                                    @Min(value = 0, message = "page должен быть больше или равен 0") int page,
+                                                    @Min(value = 1, message = "size должен быть больше или равен 1")
+                                                    @Max(value = 100, message = "size должен быть меньше или равен 100") int size);
 
     @Operation(summary = "Удалить категорию по id")
     void deleteById(@Min(value = 1, message = "id должен быть больше или равен 1") Long id);

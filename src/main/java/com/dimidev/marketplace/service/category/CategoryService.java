@@ -2,6 +2,7 @@ package com.dimidev.marketplace.service.category;
 
 import com.dimidev.marketplace.dto.category.CategoryCreateUpdateDto;
 import com.dimidev.marketplace.dto.category.CategoryDto;
+import org.springframework.data.web.PagedModel;
 import com.dimidev.marketplace.config.CacheNames;
 import com.dimidev.marketplace.event.AdCategoryChangedEvent;
 import com.dimidev.marketplace.exception.ApiException;
@@ -20,6 +21,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -90,24 +93,26 @@ public class CategoryService {
 
     @Cacheable(
             cacheNames = CacheNames.CATEGORIES,
-            key = "'parents:' + (@resourceOwnershipService.isCurrentUserAdmin() ? 'a' : 'p')"
+            key = "'parents:' + (@resourceOwnershipService.isCurrentUserAdmin() ? 'a' : 'p') + ':' + #page + ':' + #size"
     )
-    public List<CategoryDto> getAllParentCats() {
-        List<Category> categories = resourceOwnershipService.isCurrentUserAdmin()
-                ? categoryRepository.findByParentIsNull()
-                : categoryRepository.findByParentIsNullAndStatus(CategoryStatus.ACTIVE);
-        return categoryMapper.toListDto(categories);
+    public PagedModel<CategoryDto> getAllParentCats(int page, int size) {
+        var pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.ASC, "id"));
+        var categoriesPage = resourceOwnershipService.isCurrentUserAdmin()
+                ? categoryRepository.findByParentIsNull(pageable)
+                : categoryRepository.findByParentIsNullAndStatus(CategoryStatus.ACTIVE, pageable);
+        return new PagedModel<>(categoriesPage.map(categoryMapper::toDto));
     }
 
     @Cacheable(
             cacheNames = CacheNames.CATEGORIES,
-            key = "'children:' + (@resourceOwnershipService.isCurrentUserAdmin() ? 'a' : 'p') + ':' + #parentId"
+            key = "'children:' + (@resourceOwnershipService.isCurrentUserAdmin() ? 'a' : 'p') + ':' + #parentId + ':' + #page + ':' + #size"
     )
-    public List<CategoryDto> getAllSubcatsByParentId(Long parentId) {
-        List<Category> categories = resourceOwnershipService.isCurrentUserAdmin()
-                ? categoryRepository.findByParentId(parentId)
-                : categoryRepository.findByParentIdAndStatus(parentId, CategoryStatus.ACTIVE);
-        return categoryMapper.toListDto(categories);
+    public PagedModel<CategoryDto> getAllSubcatsByParentId(Long parentId, int page, int size) {
+        var pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.ASC, "id"));
+        var categoriesPage = resourceOwnershipService.isCurrentUserAdmin()
+                ? categoryRepository.findByParentId(parentId, pageable)
+                : categoryRepository.findByParentIdAndStatus(parentId, CategoryStatus.ACTIVE, pageable);
+        return new PagedModel<>(categoriesPage.map(categoryMapper::toDto));
     }
 
     @CacheEvict(cacheNames = CacheNames.CATEGORIES, allEntries = true)
