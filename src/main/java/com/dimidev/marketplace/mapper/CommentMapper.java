@@ -8,7 +8,7 @@ import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.MappingConstants;
 
-@Mapper(componentModel = MappingConstants.ComponentModel.SPRING)
+@Mapper(componentModel = MappingConstants.ComponentModel.SPRING, uses = DateTimeMapper.class)
 public interface CommentMapper {
 
     @BeanMapping(ignoreUnmappedSourceProperties = {"parentId"})
@@ -22,5 +22,6 @@ public interface CommentMapper {
     @Mapping(target = "adId", source = "ad.id")
     @Mapping(target = "authorId", source = "author.id")
     @Mapping(target = "parentId", source = "parent.id")
+    @Mapping(target = "createdAt", source = "createdAt", qualifiedByName = "moscowZoned")
     CommentDto toDto(Comment comment);
 }

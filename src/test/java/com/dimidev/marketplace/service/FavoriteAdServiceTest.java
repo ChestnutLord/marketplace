@@ -17,6 +17,7 @@ import com.dimidev.marketplace.model.ad.FavoriteAdId;
 import com.dimidev.marketplace.model.ad.Status;
 import com.dimidev.marketplace.model.user.User;
 import com.dimidev.marketplace.repository.FavoriteAdRepository;
+import com.dimidev.marketplace.time.TimeZones;
 import com.dimidev.marketplace.util.DataUtils;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -26,7 +27,6 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -103,13 +103,13 @@ class FavoriteAdServiceTest {
         Ad secondAd = DataUtils.newAd(seller, category, "Scooter", "desc", BigDecimal.ONE, Condition.NEW, Status.INACTIVE);
         secondAd.setId(4L);
 
-        FavoriteAd firstFavorite = new FavoriteAd(new FavoriteAdId(5L, 3L), owner, firstAd, LocalDateTime.now());
-        FavoriteAd secondFavorite = new FavoriteAd(new FavoriteAdId(5L, 4L), owner, secondAd, LocalDateTime.now().minusDays(1));
+        FavoriteAd firstFavorite = new FavoriteAd(new FavoriteAdId(5L, 3L), owner, firstAd, TimeZones.nowMoscowLocal());
+        FavoriteAd secondFavorite = new FavoriteAd(new FavoriteAdId(5L, 4L), owner, secondAd, TimeZones.nowMoscowLocal().minusDays(1));
         given(userService.getEntityById(5L)).willReturn(owner);
         given(favoriteAdRepository.findAllByIdUserIdOrderByAddedAtDesc(5L))
                 .willReturn(List.of(firstFavorite, secondFavorite));
 
-        LocalDateTime now = LocalDateTime.now();
+        var now = TimeZones.nowMoscowZoned();
         given(adService.getById(3L)).willReturn(new AdDto(3L, "Bike", 9L, 2L, "desc",
                 BigDecimal.TEN, Condition.USED, Status.ACTIVE, now, null));
         given(adService.getById(4L)).willReturn(new AdDto(4L, "Scooter", 9L, 2L, "desc",

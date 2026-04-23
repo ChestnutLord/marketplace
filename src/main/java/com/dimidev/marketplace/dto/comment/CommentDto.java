@@ -1,6 +1,6 @@
 package com.dimidev.marketplace.dto.comment;
 
-import java.time.LocalDateTime;
+import java.time.ZonedDateTime;
 
 public record CommentDto(
         Long id,
@@ -8,6 +8,6 @@ public record CommentDto(
         Long authorId,
         Long parentId,
         String text,
-        LocalDateTime createdAt
+        ZonedDateTime createdAt
 ) {
 }

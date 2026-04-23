@@ -10,6 +10,7 @@ import com.dimidev.marketplace.model.ad.Condition;
 import com.dimidev.marketplace.model.ad.Status;
 import com.dimidev.marketplace.service.ad.AdService;
 import com.dimidev.marketplace.service.user.UserProvisioningService;
+import com.dimidev.marketplace.time.TimeZones;
 import tools.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -26,7 +27,7 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
+import java.time.ZonedDateTime;
 import java.util.List;
 
 import static org.mockito.BDDMockito.given;
@@ -62,7 +63,7 @@ class AdControllerTest {
         MockMultipartFile adPart = new MockMultipartFile(
                 "ad", "", MediaType.APPLICATION_JSON_VALUE, objectMapper.writeValueAsBytes(request));
         MockMultipartFile imagePart = new MockMultipartFile("images", "img1.jpg", "image/jpeg", "img".getBytes());
-        LocalDateTime t0 = LocalDateTime.now();
+        ZonedDateTime t0 = TimeZones.nowMoscowZoned();
         AdDto expected = new AdDto(1L, "Phone", 2L, 1L, "Good phone", BigDecimal.TEN, Condition.NEW,
                 Status.ACTIVE, t0, null);
         given(adService.create(request, List.of(imagePart))).willReturn(expected);
@@ -89,7 +90,7 @@ class AdControllerTest {
                 "ad", "", MediaType.APPLICATION_JSON_VALUE, objectMapper.writeValueAsBytes(request));
         MockMultipartFile imagePart = new MockMultipartFile("images", "img2.jpg", "image/jpeg", "img".getBytes());
         List<MultipartFile> images = List.of(imagePart);
-        LocalDateTime t1 = LocalDateTime.now();
+        ZonedDateTime t1 = TimeZones.nowMoscowZoned();
         AdDto expected = new AdDto(3L, "Phone updated", 2L, 1L, "Great phone", BigDecimal.ONE, Condition.USED,
                 Status.ACTIVE, t1, null);
         given(adService.update(3L, request, null, images)).willReturn(expected);
@@ -115,7 +116,7 @@ class AdControllerTest {
     @DisplayName("getById returns ad dto")
     void givenAdId_whenGetById_thenReturnsAd() throws Exception {
         //given
-        LocalDateTime t2 = LocalDateTime.now();
+        ZonedDateTime t2 = TimeZones.nowMoscowZoned();
         AdDto expected = new AdDto(5L, "Camera", 2L, 3L, "Mirrorless", BigDecimal.valueOf(500), Condition.USED,
                 Status.ACTIVE, t2, null);
         given(adService.getById(5L)).willReturn(expected);
@@ -135,7 +136,7 @@ class AdControllerTest {
     void givenFilterParams_whenGetAll_thenReturnsAds() throws Exception {
         //given
         List<Long> categoryIds = List.of(1L, 2L);
-        LocalDateTime t3 = LocalDateTime.now();
+        ZonedDateTime t3 = TimeZones.nowMoscowZoned();
         List<AdDto> expected = List.of(
                 new AdDto(1L, "Phone", 2L, 1L, "Good", BigDecimal.TEN, Condition.NEW, Status.ACTIVE, t3,
                         null));
@@ -162,7 +163,7 @@ class AdControllerTest {
         //given
         List<Long> categoryIds = List.of(4L);
         List<AdStatusParamDto> statuses = List.of(AdStatusParamDto.ACTIVE, AdStatusParamDto.INACTIVE);
-        LocalDateTime t4 = LocalDateTime.now();
+        ZonedDateTime t4 = TimeZones.nowMoscowZoned();
         List<AdDto> expected = List.of(new AdDto(11L, "Bike", 7L, 4L, "Fast", BigDecimal.valueOf(300),
                 Condition.USED, Status.ACTIVE, t4, null));
         given(adService.getAllByUserId(7L, categoryIds, BigDecimal.ONE, BigDecimal.valueOf(1000), AdConditionParamDto.USED, statuses))
@@ -201,7 +202,7 @@ class AdControllerTest {
     void givenAdIdAndStatus_whenPatchStatus_thenReturnsUpdatedAd() throws Exception {
         //given
         AdStatusUpdateDto request = new AdStatusUpdateDto(Status.INACTIVE);
-        LocalDateTime t5 = LocalDateTime.now();
+        ZonedDateTime t5 = TimeZones.nowMoscowZoned();
         AdDto expected = new AdDto(9L, "Laptop", 2L, 3L, "Work laptop", BigDecimal.valueOf(700),
                 Condition.USED, Status.INACTIVE, t5, null);
         given(adService.updateStatus(9L, Status.INACTIVE)).willReturn(expected);

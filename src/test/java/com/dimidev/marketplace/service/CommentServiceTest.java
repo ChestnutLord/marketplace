@@ -19,6 +19,7 @@ import com.dimidev.marketplace.model.ad.Condition;
 import com.dimidev.marketplace.model.ad.Status;
 import com.dimidev.marketplace.model.user.User;
 import com.dimidev.marketplace.repository.CommentRepository;
+import com.dimidev.marketplace.time.TimeZones;
 import com.dimidev.marketplace.util.DataUtils;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -30,7 +31,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -75,7 +75,7 @@ class CommentServiceTest {
         Comment saved = DataUtils.newComment(ad, author, "saved");
         saved.setId(100L);
         given(commentRepository.save(model)).willReturn(saved);
-        given(commentMapper.toDto(saved)).willReturn(new CommentDto(100L, 10L, 5L, null, "hi", LocalDateTime.now()));
+        given(commentMapper.toDto(saved)).willReturn(new CommentDto(100L, 10L, 5L, null, "hi", TimeZones.nowMoscowZoned()));
 
         //when
         CommentDto dto = commentService.create(10L, new CommentCreateUpdateDto(null, "  text  "));
@@ -128,7 +128,7 @@ class CommentServiceTest {
         given(adService.getEntityById(3L)).willReturn(ad);
         Comment c = DataUtils.newComment(ad, DataUtils.getJohnDoeTransient(), "t");
         given(commentRepository.findByAdIdOrderByCreatedAtDesc(3L)).willReturn(List.of(c));
-        given(commentMapper.toDto(c)).willReturn(new CommentDto(1L, 3L, 9L, null, "t", LocalDateTime.now()));
+        given(commentMapper.toDto(c)).willReturn(new CommentDto(1L, 3L, 9L, null, "t", TimeZones.nowMoscowZoned()));
 
         //when
         List<CommentDto> list = commentService.getByAdId(3L);
@@ -160,7 +160,7 @@ class CommentServiceTest {
         willDoNothing().given(resourceOwnershipService).requireOwnerOfComment(comment);
         Comment saved = DataUtils.newComment(comment.getAd(), comment.getAuthor(), "new");
         given(commentRepository.save(comment)).willReturn(saved);
-        given(commentMapper.toDto(saved)).willReturn(new CommentDto(7L, 3L, 1L, null, "new", LocalDateTime.now()));
+        given(commentMapper.toDto(saved)).willReturn(new CommentDto(7L, 3L, 1L, null, "new", TimeZones.nowMoscowZoned()));
 
         //when
         CommentDto dto = commentService.update(3L, 7L, new CommentCreateUpdateDto(null, "  new  "));

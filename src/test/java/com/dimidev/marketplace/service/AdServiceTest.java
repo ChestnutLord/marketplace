@@ -27,6 +27,7 @@ import com.dimidev.marketplace.model.ad.Status;
 import com.dimidev.marketplace.model.user.User;
 import com.dimidev.marketplace.repository.AdImageRepository;
 import com.dimidev.marketplace.repository.AdRepository;
+import com.dimidev.marketplace.time.TimeZones;
 import com.dimidev.marketplace.util.DataUtils;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -42,7 +43,7 @@ import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
+import java.time.ZonedDateTime;
 import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -104,7 +105,7 @@ class AdServiceTest {
     }
 
     private static AdDto adDtoListMappingStub() {
-        LocalDateTime now = LocalDateTime.now();
+        ZonedDateTime now = TimeZones.nowMoscowZoned();
         return new AdDto(1L, "t", 2L, 3L, "d", BigDecimal.ONE, Condition.NEW, Status.ACTIVE, now, null);
     }
 
@@ -143,7 +144,7 @@ class AdServiceTest {
             a.setCategory(category);
             return a;
         });
-        LocalDateTime createdAt = LocalDateTime.now();
+        ZonedDateTime createdAt = TimeZones.nowMoscowZoned();
         AdDto mapped = new AdDto(100L, "Title", 7L, 3L, "Desc", BigDecimal.TEN, Condition.NEW, Status.ACTIVE,
                 createdAt, null);
         given(adRepository.findById(100L)).willReturn(Optional.of(model));
@@ -199,7 +200,7 @@ class AdServiceTest {
         img.setId(9L);
         ad.setImages(List.of(img));
         given(adRepository.findById(1L)).willReturn(Optional.of(ad));
-        LocalDateTime now = LocalDateTime.now();
+        ZonedDateTime now = TimeZones.nowMoscowZoned();
         AdDto raw = new AdDto(1L, "t", 2L, 3L, "d", BigDecimal.ONE, Condition.USED, Status.ACTIVE, now,
                 List.of(new ImageDto(9L, null, 0)));
         given(adMapper.toDto(ad)).willReturn(raw);
@@ -341,7 +342,7 @@ class AdServiceTest {
         ad.setId(10L);
         given(adRepository.findById(10L)).willReturn(Optional.of(ad));
         willDoNothing().given(resourceOwnershipService).requireOwnerOfAd(ad);
-        LocalDateTime now = LocalDateTime.now();
+        ZonedDateTime now = TimeZones.nowMoscowZoned();
         AdDto mapped = new AdDto(10L, "t", 2L, 3L, "d", BigDecimal.ONE, Condition.NEW, Status.INACTIVE, now, null);
         given(adMapper.toDto(ad)).willReturn(mapped);
 

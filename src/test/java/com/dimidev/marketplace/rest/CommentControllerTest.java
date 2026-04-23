@@ -4,6 +4,7 @@ import com.dimidev.marketplace.controller.CommentController;
 import com.dimidev.marketplace.dto.comment.CommentCreateUpdateDto;
 import com.dimidev.marketplace.dto.comment.CommentDto;
 import com.dimidev.marketplace.service.comment.CommentService;
+import com.dimidev.marketplace.time.TimeZones;
 import com.dimidev.marketplace.service.user.UserProvisioningService;
 import tools.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.DisplayName;
@@ -18,7 +19,6 @@ import org.springframework.boot.autoconfigure.ImportAutoConfiguration;
 import org.springframework.boot.cache.autoconfigure.CacheAutoConfiguration;
 import org.springframework.test.context.ActiveProfiles;
 
-import java.time.LocalDateTime;
 import java.util.List;
 
 import static org.mockito.BDDMockito.given;
@@ -51,7 +51,7 @@ class CommentControllerTest {
     void givenCreateRequest_whenCreate_thenReturnsCreatedComment() throws Exception {
         //given
         CommentCreateUpdateDto request = new CommentCreateUpdateDto(null, "Great ad");
-        CommentDto expected = new CommentDto(1L, 2L, 3L, null, "Great ad", LocalDateTime.now());
+        CommentDto expected = new CommentDto(1L, 2L, 3L, null, "Great ad", TimeZones.nowMoscowZoned());
         given(commentService.create(2L, request)).willReturn(expected);
 
         //when
@@ -72,8 +72,8 @@ class CommentControllerTest {
     void givenAdId_whenGetByAdId_thenReturnsComments() throws Exception {
         //given
         List<CommentDto> expected = List.of(
-                new CommentDto(1L, 2L, 3L, null, "First", LocalDateTime.now()),
-                new CommentDto(2L, 2L, 4L, 1L, "Reply", LocalDateTime.now()));
+                new CommentDto(1L, 2L, 3L, null, "First", TimeZones.nowMoscowZoned()),
+                new CommentDto(2L, 2L, 4L, 1L, "Reply", TimeZones.nowMoscowZoned()));
         given(commentService.getByAdId(2L)).willReturn(expected);
 
         //when
@@ -91,7 +91,7 @@ class CommentControllerTest {
     void givenUpdateRequest_whenUpdate_thenReturnsUpdatedComment() throws Exception {
         //given
         CommentCreateUpdateDto request = new CommentCreateUpdateDto(1L, "Updated text");
-        CommentDto expected = new CommentDto(3L, 2L, 5L, 1L, "Updated text", LocalDateTime.now());
+        CommentDto expected = new CommentDto(3L, 2L, 5L, 1L, "Updated text", TimeZones.nowMoscowZoned());
         given(commentService.update(2L, 3L, request)).willReturn(expected);
 
         //when

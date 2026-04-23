@@ -10,7 +10,8 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDateTime;
+import com.dimidev.marketplace.time.TimeZones;
+
 import java.util.List;
 
 @Component
@@ -33,7 +34,7 @@ public class OutboxPublisher {
                 String topic = resolveTopic(event.getEventType());
                 kafkaTemplate.send(topic, event.getAggregateId(), event.getPayload());
                 event.setStatus("SENT");
-                event.setProcessedAt(LocalDateTime.now());
+                event.setProcessedAt(TimeZones.nowMoscowLocal());
             } catch (Exception ex) {
                 log.error("outbox publish failed: outboxId={} eventType={} message={}",
                         event.getId(), event.getEventType(), ex.getMessage(), ex);

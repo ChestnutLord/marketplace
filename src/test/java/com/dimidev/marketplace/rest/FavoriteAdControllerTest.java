@@ -6,6 +6,7 @@ import com.dimidev.marketplace.model.ad.Condition;
 import com.dimidev.marketplace.model.ad.Status;
 import com.dimidev.marketplace.service.ad.FavoriteAdService;
 import com.dimidev.marketplace.service.user.UserProvisioningService;
+import com.dimidev.marketplace.time.TimeZones;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,7 +19,6 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
 import java.util.List;
 
 import static org.mockito.BDDMockito.given;
@@ -60,7 +60,7 @@ class FavoriteAdControllerTest {
     @DisplayName("getAll returns user favorite ads")
     void givenUserId_whenGetAll_thenReturnsFavoriteAds() throws Exception {
         //given
-        LocalDateTime now = LocalDateTime.now();
+        var now = TimeZones.nowMoscowZoned();
         List<AdDto> expected = List.of(
                 new AdDto(11L, "Bike", 5L, 2L, "Fast bike", BigDecimal.valueOf(300),
                         Condition.USED, Status.INACTIVE, now, null),

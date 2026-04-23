@@ -8,12 +8,14 @@ import org.mapstruct.MappingConstants;
 
 import java.util.List;
 
-@Mapper(componentModel = MappingConstants.ComponentModel.SPRING)
+@Mapper(componentModel = MappingConstants.ComponentModel.SPRING, uses = DateTimeMapper.class)
 public interface UserMapper {
 
     @Mapping(target = "avatarUrl", ignore = true)
+    @Mapping(target = "createdAt", source = "createdAt", qualifiedByName = "moscowZoned")
     UserDto toDto(User user);
 
     @Mapping(target = "avatarUrl", ignore = true)
+    @Mapping(target = "createdAt", source = "createdAt", qualifiedByName = "moscowZoned")
     List<UserDto> toListDto(List<User> users);
 }

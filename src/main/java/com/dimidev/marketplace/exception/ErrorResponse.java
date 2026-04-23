@@ -4,9 +4,10 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import com.dimidev.marketplace.time.TimeZones;
 import org.springframework.http.HttpStatus;
 
-import java.time.Instant;
+import java.time.ZonedDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -15,10 +16,11 @@ import java.util.stream.Collectors;
 @NoArgsConstructor
 @AllArgsConstructor
 public class ErrorResponse {
+
     private int status;
     private String error;
     private String message;
-    private Instant timestamp;
+    private ZonedDateTime timestamp;
     private List<FieldError> errors;
 
     public static ErrorResponse of(HttpStatus status, String message) {
@@ -26,7 +28,7 @@ public class ErrorResponse {
                 status.value(),
                 status.getReasonPhrase(),
                 message,
-                Instant.now(),
+                TimeZones.nowMoscowZoned(),
                 null
         );
     }

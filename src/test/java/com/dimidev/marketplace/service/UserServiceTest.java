@@ -19,6 +19,7 @@ import com.dimidev.marketplace.model.user.Role;
 import com.dimidev.marketplace.model.user.User;
 import com.dimidev.marketplace.config.TransactionCallbacks;
 import com.dimidev.marketplace.repository.UserRepository;
+import com.dimidev.marketplace.time.TimeZones;
 import com.dimidev.marketplace.util.DataUtils;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -31,7 +32,6 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.mock.web.MockMultipartFile;
 
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -118,7 +118,7 @@ class UserServiceTest {
         saved.setId(2L);
         given(userRepository.save(user)).willReturn(saved);
         given(userMapper.toDto(saved)).willReturn(new UserDto(2L, "F", "L", null, null, "e@e.com",
-                "+7(999)111-22-33", Role.USER.name(), LocalDateTime.now()));
+                "+7(999)111-22-33", Role.USER.name(), TimeZones.nowMoscowZoned()));
 
         //when
         UserDto dto = userService.update(2L,
@@ -149,7 +149,7 @@ class UserServiceTest {
         user.setAvatarFileName("av.jpg");
         given(userRepository.findById(1L)).willReturn(Optional.of(user));
         given(userMapper.toDto(user)).willReturn(new UserDto(
-                1L, "a", "b", "av.jpg", null, "e@e.com", "+7(999)111-22-33", Role.USER.name(), LocalDateTime.now()));
+                1L, "a", "b", "av.jpg", null, "e@e.com", "+7(999)111-22-33", Role.USER.name(), TimeZones.nowMoscowZoned()));
         given(storageService.getPublicUrl("av.jpg")).willReturn("http://u/b/av.jpg");
 
         //when
@@ -166,7 +166,7 @@ class UserServiceTest {
         User u = DataUtils.getJohnDoeTransient();
         given(userRepository.findAll()).willReturn(List.of(u));
         given(userMapper.toListDto(List.of(u))).willReturn(List.of(new UserDto(1L, "a", "b", null, null, "e@e.com",
-                "+7(999)111-22-33", Role.USER.name(), LocalDateTime.now())));
+                "+7(999)111-22-33", Role.USER.name(), TimeZones.nowMoscowZoned())));
 
         //when
         List<UserDto> all = userService.getAll();

@@ -2,7 +2,7 @@ package com.dimidev.marketplace.dto.user;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 
-import java.time.LocalDateTime;
+import java.time.ZonedDateTime;
 
 public record UserDto(
         Long id,
@@ -13,6 +13,6 @@ public record UserDto(
         String email,
         String phone,
         String role,
-        LocalDateTime createdAt
+        ZonedDateTime createdAt
 ) {
 }

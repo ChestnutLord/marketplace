@@ -9,7 +9,7 @@ import org.mapstruct.MappingConstants;
 
 import java.util.List;
 
-@Mapper(componentModel = MappingConstants.ComponentModel.SPRING, uses = ImageMapper.class)
+@Mapper(componentModel = MappingConstants.ComponentModel.SPRING, uses = {ImageMapper.class, DateTimeMapper.class})
 public interface AdMapper {
 
     @Mapping(target = "id", ignore = true)
@@ -23,6 +23,7 @@ public interface AdMapper {
     @Mapping(target = "authorId", source = "author.id")
     @Mapping(target = "categoryId", source = "category.id")
     @Mapping(target = "images", source = "images")
+    @Mapping(target = "createdAt", source = "createdAt", qualifiedByName = "moscowZoned")
     AdDto toDto(Ad ad);
 
     List<AdDto> toListDto(List<Ad> ads);

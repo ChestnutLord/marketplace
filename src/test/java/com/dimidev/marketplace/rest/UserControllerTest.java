@@ -7,6 +7,7 @@ import com.dimidev.marketplace.dto.user.UserDto;
 import com.dimidev.marketplace.model.user.Role;
 import com.dimidev.marketplace.service.user.UserProvisioningService;
 import com.dimidev.marketplace.service.user.UserService;
+import com.dimidev.marketplace.time.TimeZones;
 import tools.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -21,7 +22,6 @@ import org.springframework.boot.autoconfigure.ImportAutoConfiguration;
 import org.springframework.boot.cache.autoconfigure.CacheAutoConfiguration;
 import org.springframework.test.context.ActiveProfiles;
 
-import java.time.LocalDateTime;
 import java.util.List;
 
 import static org.mockito.BDDMockito.given;
@@ -55,7 +55,7 @@ class UserControllerTest {
         //given
         UserCreateUpdateDto request = new UserCreateUpdateDto("Ivan", "Ivanov", "ivan@mail.com", "+7(999)123-45-67");
         UserDto expected = new UserDto(1L, "Ivan", "Ivanov", null, null, "ivan@mail.com", "+7(999)123-45-67",
-                Role.USER.name(), LocalDateTime.now());
+                Role.USER.name(), TimeZones.nowMoscowZoned());
         given(userService.update(1L, request)).willReturn(expected);
 
         //when
@@ -76,7 +76,7 @@ class UserControllerTest {
     void givenUserId_whenGetById_thenReturnsUser() throws Exception {
         //given
         UserDto expected = new UserDto(2L, "Petr", "Petrov", null, null, "petr@mail.com", "+7(911)123-45-67",
-                Role.USER.name(), LocalDateTime.now());
+                Role.USER.name(), TimeZones.nowMoscowZoned());
         given(userService.getById(2L)).willReturn(expected);
 
         //when
@@ -94,7 +94,7 @@ class UserControllerTest {
     void givenRequest_whenGetAll_thenReturnsUsers() throws Exception {
         //given
         List<UserDto> expected = List.of(new UserDto(1L, "Ivan", "Ivanov", null, null, "ivan@mail.com",
-                "+7(999)123-45-67", Role.USER.name(), LocalDateTime.now()));
+                "+7(999)123-45-67", Role.USER.name(), TimeZones.nowMoscowZoned()));
         given(userService.getAll()).willReturn(expected);
 
         //when

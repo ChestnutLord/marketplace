@@ -6,6 +6,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.dimidev.marketplace.time.TimeZones;
+
 import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.Map;
@@ -22,7 +24,7 @@ public class UserViewStatisticsService {
         if (deltas == null || deltas.isEmpty()) {
             return;
         }
-        LocalDateTime now = LocalDateTime.now();
+        LocalDateTime now = TimeZones.nowMoscowLocal();
         for (Map.Entry<Long, UserStatsDelta> entry : deltas.entrySet()) {
             Long userId = entry.getKey();
             UserStatsDelta delta = entry.getValue();
