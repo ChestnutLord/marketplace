@@ -7,15 +7,15 @@ import java.math.BigDecimal;
 
 public record AdCreateUpdateDto(
         @NotBlank(message = "Название объявления обязательно")
-        @Size(max = 255)
+        @Size(max = 255, message = "Название объявления не должно превышать 255 символов")
         String title,
 
         @NotNull(message = "Укажите категорию объявления")
-        @Positive(message = "ID категории должен быть положительным")
+        @Min(value = 1, message = "ID категории должен быть больше или равен 1")
         Long categoryId,
 
         @NotBlank(message = "Описание объявления обязательно")
-        @Size(max = 10_000)
+        @Size(max = 10_000, message = "Описание объявления не должно превышать 10000 символов")
         String description,
 
         @NotNull(message = "Укажите цену")

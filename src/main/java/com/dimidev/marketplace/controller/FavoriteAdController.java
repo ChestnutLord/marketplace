@@ -26,7 +26,8 @@ public class FavoriteAdController implements FavoriteAdApi {
 
     @Override
     @PostMapping("/{adId}")
-    public void addById(@PathVariable Long userId, @PathVariable Long adId) {
+    public void addById(@PathVariable Long userId,
+                        @PathVariable Long adId) {
         log.info("Получен запрос на добавление adId={} в избранное userId={}", adId, userId);
         favoriteAdService.addById(userId, adId);
     }
@@ -40,7 +41,8 @@ public class FavoriteAdController implements FavoriteAdApi {
 
     @Override
     @DeleteMapping("/{adId}")
-    public void deleteById(@PathVariable Long userId, @PathVariable Long adId) {
+    public void deleteById(@PathVariable Long userId,
+                           @PathVariable Long adId) {
         log.info("Получен запрос на удаление adId={} из избранного userId={}", adId, userId);
         favoriteAdService.deleteById(userId, adId);
     }

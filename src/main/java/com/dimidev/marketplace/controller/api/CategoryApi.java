@@ -8,7 +8,6 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Min;
-import jakarta.validation.constraints.Positive;
 
 import java.util.List;
 
@@ -39,6 +38,6 @@ public interface CategoryApi {
     void deleteById(@Min(value = 1, message = "id должен быть больше или равен 1") Long id);
 
     @Operation(summary = "Замена подкатегории: перенос объявлений на целевую и удаление исходной подкатегории")
-    CategoryChangeAndDeleteResultDto changeAndDelete(@Positive(message = "sourceSubcategoryId должен быть больше 0") Long sourceSubcategoryId,
-                                                     @Positive(message = "targetSubcategoryId должен быть больше 0") Long targetSubcategoryId);
+    CategoryChangeAndDeleteResultDto changeAndDelete(@Min(value = 1, message = "sourceSubcategoryId должен быть больше или равен 1") Long sourceSubcategoryId,
+                                                     @Min(value = 1, message = "targetSubcategoryId должен быть больше или равен 1") Long targetSubcategoryId);
 }

@@ -52,7 +52,8 @@ public class CommentController implements CommentApi {
 
     @Override
     @DeleteMapping("/{id}")
-    public void deleteById(@PathVariable Long adId, @PathVariable Long id) {
+    public void deleteById(@PathVariable Long adId,
+                           @PathVariable Long id) {
         log.info("Получен запрос на удаление комментария id={} для adId={}", id, adId);
         commentService.deleteById(adId, id);
     }

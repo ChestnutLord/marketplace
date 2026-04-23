@@ -1,11 +1,11 @@
 package com.dimidev.marketplace.dto.comment;
 
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Size;
 
 public record CommentCreateUpdateDto(
-        @Positive(message = "ID родительского комментария должен быть положительным")
+        @Min(value = 1, message = "ID родительского комментария должен быть больше или равен 1")
         Long parentId,
 
         @NotBlank(message = "Текст комментария обязателен")
