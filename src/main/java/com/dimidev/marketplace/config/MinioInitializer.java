@@ -43,7 +43,7 @@ public class MinioInitializer implements ApplicationRunner {
         }
     }
 
-    private void applyPublicReadPolicy(String bucketName) throws Exception {
+    private void applyPublicReadPolicy(String bucketName) {
         String policy = """
                 {
                   "Version": "2012-10-17",
@@ -57,10 +57,14 @@ public class MinioInitializer implements ApplicationRunner {
                   ]
                 }
                 """.formatted(bucketName);
-        minioClient.setBucketPolicy(SetBucketPolicyArgs.builder()
-                .bucket(bucketName)
-                .config(policy)
-                .build());
-        log.info("storage bootstrap: bucket={} public read policy applied", bucketName);
+        try {
+            minioClient.setBucketPolicy(SetBucketPolicyArgs.builder()
+                    .bucket(bucketName)
+                    .config(policy)
+                    .build());
+            log.info("storage bootstrap: bucket={} public read policy applied", bucketName);
+        } catch (Exception e) {
+            throw new IllegalStateException("Не удалось применить политику доступа к хранилищу", e);
+        }
     }
 }

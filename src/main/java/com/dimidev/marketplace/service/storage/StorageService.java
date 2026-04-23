@@ -6,7 +6,6 @@ import com.dimidev.marketplace.exception.ImageUploadException;
 import io.minio.MinioClient;
 import io.minio.PutObjectArgs;
 import io.minio.RemoveObjectArgs;
-import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
@@ -52,6 +51,8 @@ public class StorageService {
 
         try (InputStream inputStream = file.getInputStream()) {
             saveImage(inputStream, fileName, file.getSize(), contentType);
+        } catch (ImageUploadException e) {
+            throw e;
         } catch (Exception e) {
             throw new ImageUploadException("Загрузка изображения не удалась", e);
         }
@@ -74,14 +75,17 @@ public class StorageService {
         };
     }
 
-    @SneakyThrows
     private void saveImage(InputStream inputStream, String fileName, long size, String contentType) {
-        minioClient.putObject(PutObjectArgs.builder()
-                .bucket(minioProperties.getBucket())
-                .object(fileName)
-                .stream(inputStream, size, -1)
-                .contentType(contentType)
-                .build());
+        try {
+            minioClient.putObject(PutObjectArgs.builder()
+                    .bucket(minioProperties.getBucket())
+                    .object(fileName)
+                    .stream(inputStream, size, -1)
+                    .contentType(contentType)
+                    .build());
+        } catch (Exception e) {
+            throw new ImageUploadException("Загрузка изображения не удалась", e);
+        }
     }
 
     public void removeObject(String fileName) {
