@@ -12,6 +12,7 @@ import com.dimidev.marketplace.model.ad.Comment;
 import com.dimidev.marketplace.repository.CommentRepository;
 import com.dimidev.marketplace.service.ad.AdService;
 import com.dimidev.marketplace.service.leaderboard.LeaderboardActionType;
+import com.dimidev.marketplace.service.outbox.OutboxEventType;
 import com.dimidev.marketplace.service.outbox.OutboxService;
 import com.dimidev.marketplace.service.user.CurrentUserService;
 import com.dimidev.marketplace.service.user.ResourceOwnershipService;
@@ -56,9 +57,9 @@ public class CommentService {
         comment.setParent(parent);
         Comment saved = commentRepository.save(comment);
         outboxService.saveEvent(
-                "USER",
+                OutboxEventType.USER_POINTS_AWARDED.aggregateType(),
                 String.valueOf(saved.getAuthor().getId()),
-                "USER_POINTS_AWARDED",
+                OutboxEventType.USER_POINTS_AWARDED.eventType(),
                 new UserPointsAwardedEvent(
                         saved.getAuthor().getId(),
                         LeaderboardActionType.COMMENT_CREATED.points()
@@ -66,9 +67,9 @@ public class CommentService {
         );
         if (parent != null && !saved.getAuthor().getId().equals(parent.getAuthor().getId())) {
             outboxService.saveEvent(
-                    "COMMENT",
+                    OutboxEventType.COMMENT_REPLY_CREATED.aggregateType(),
                     String.valueOf(saved.getId()),
-                    "COMMENT_REPLY_CREATED",
+                    OutboxEventType.COMMENT_REPLY_CREATED.eventType(),
                     new CommentReplyCreatedEvent(
                             saved.getId(),
                             adId,

@@ -21,6 +21,7 @@ import com.dimidev.marketplace.repository.AdRepository;
 import com.dimidev.marketplace.repository.FavoriteAdRepository;
 import com.dimidev.marketplace.service.category.CategoryService;
 import com.dimidev.marketplace.service.leaderboard.LeaderboardActionType;
+import com.dimidev.marketplace.service.outbox.OutboxEventType;
 import com.dimidev.marketplace.service.outbox.OutboxService;
 import com.dimidev.marketplace.service.recommendation.AdViewTrackingService;
 import com.dimidev.marketplace.service.user.CurrentUserService;
@@ -75,9 +76,9 @@ public class AdService {
         ad.setStatus(Status.ACTIVE);
         ad = adRepository.save(ad);
         outboxService.saveEvent(
-                "USER",
+                OutboxEventType.USER_POINTS_AWARDED.aggregateType(),
                 String.valueOf(ad.getAuthor().getId()),
-                "USER_POINTS_AWARDED",
+                OutboxEventType.USER_POINTS_AWARDED.eventType(),
                 new UserPointsAwardedEvent(
                         ad.getAuthor().getId(),
                         LeaderboardActionType.AD_CREATED.points()
@@ -97,7 +98,9 @@ public class AdService {
         List<Image> adImages = ad.getImages();
         Set<Long> deleteIds = deleteImageIds == null
                 ? Set.of()
-                : deleteImageIds.stream().filter(Objects::nonNull).collect(Collectors.toSet());
+                : deleteImageIds.stream()
+                        .filter(Objects::nonNull)
+                        .collect(Collectors.toSet());
         int deletableCount = (int) adImages.stream()
                 .map(Image::getId)
                 .filter(imgId -> imgId != null && deleteIds.contains(imgId))
@@ -124,9 +127,9 @@ public class AdService {
         adImageService.uploadImages(ad, images);
         if (oldPrice != null && dto.price() != null && oldPrice.compareTo(dto.price()) != 0) {
             outboxService.saveEvent(
-                    "AD",
+                    OutboxEventType.AD_PRICE_CHANGED.aggregateType(),
                     String.valueOf(ad.getId()),
-                    "AD_PRICE_CHANGED",
+                    OutboxEventType.AD_PRICE_CHANGED.eventType(),
                     new AdPriceChangedEvent(
                             ad.getId(),
                             oldPrice,

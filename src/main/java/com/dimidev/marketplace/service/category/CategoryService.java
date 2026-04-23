@@ -13,6 +13,7 @@ import com.dimidev.marketplace.model.ad.Ad;
 import com.dimidev.marketplace.dto.category.CategoryChangeAndDeleteResultDto;
 import com.dimidev.marketplace.repository.AdRepository;
 import com.dimidev.marketplace.repository.CategoryRepository;
+import com.dimidev.marketplace.service.outbox.OutboxEventType;
 import com.dimidev.marketplace.service.outbox.OutboxService;
 import com.dimidev.marketplace.service.user.ResourceOwnershipService;
 import lombok.RequiredArgsConstructor;
@@ -141,9 +142,9 @@ public class CategoryService {
         int movedAdsCount = adRepository.reassignCategories(targetSubcategory.getId(), source.getId());
         for (Ad ad : affectedAds) {
             outboxService.saveEvent(
-                    "AD",
+                    OutboxEventType.AD_CATEGORY_CHANGED.aggregateType(),
                     String.valueOf(ad.getId()),
-                    "AD_CATEGORY_CHANGED",
+                    OutboxEventType.AD_CATEGORY_CHANGED.eventType(),
                     new AdCategoryChangedEvent(
                             ad.getId(),
                             ad.getAuthor().getId(),

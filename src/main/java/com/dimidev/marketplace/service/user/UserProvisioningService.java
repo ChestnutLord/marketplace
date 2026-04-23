@@ -8,6 +8,7 @@ import com.dimidev.marketplace.model.user.Role;
 import com.dimidev.marketplace.model.user.User;
 import com.dimidev.marketplace.repository.UserRepository;
 import com.dimidev.marketplace.service.leaderboard.LeaderboardActionType;
+import com.dimidev.marketplace.service.outbox.OutboxEventType;
 import com.dimidev.marketplace.service.outbox.OutboxService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -54,16 +55,16 @@ public class UserProvisioningService {
         user.setRole(resolveRoleFromJwt(jwt));
         User saved = userRepository.save(user);
         outboxService.saveEvent(
-                "USER",
+                OutboxEventType.USER_CREATED.aggregateType(),
                 String.valueOf(saved.getId()),
-                "USER_CREATED",
+                OutboxEventType.USER_CREATED.eventType(),
                 new UserCreatedEvent(saved.getId(), saved.getEmail(), saved.getFirstName(), saved.getLastName())
         );
         if (saved.getRole() != Role.ADMIN) {
             outboxService.saveEvent(
-                    "USER",
+                    OutboxEventType.USER_POINTS_AWARDED.aggregateType(),
                     String.valueOf(saved.getId()),
-                    "USER_POINTS_AWARDED",
+                    OutboxEventType.USER_POINTS_AWARDED.eventType(),
                     new UserPointsAwardedEvent(
                             saved.getId(),
                             LeaderboardActionType.USER_REGISTERED.points()
