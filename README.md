@@ -74,12 +74,12 @@ docker compose up -d --build
 
 5. Проверить Swagger UI:
 
-- [http://localhost:8080/swagger-ui.html](http://localhost:8080/swagger-ui.html)
+- [http://localhost:8080/api/swagger-ui.html](http://localhost:8080/api/swagger-ui.html)
 
 ## Main endpoints
 
-- API: `http://localhost:8080`
-- Swagger UI: `http://localhost:8080/swagger-ui.html`
+- API: `http://localhost:8080/api`
+- Swagger UI: `http://localhost:8080/api/swagger-ui.html`
 - Keycloak: `http://localhost:8180`
 - MinIO API: `http://localhost:9000`
 - MinIO Console: `http://localhost:9090`
