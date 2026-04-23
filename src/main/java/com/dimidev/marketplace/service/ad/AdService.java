@@ -64,7 +64,9 @@ public class AdService {
 
     @Transactional
     public AdDto create(AdCreateUpdateDto dto, List<MultipartFile> images) {
+        int uploadedImages = images != null ? images.size() : 0;
         if (images != null && images.size() > 10) {
+            log.warn("ad create rejected: imagesCount={} exceeds limit=10", images.size());
             throw new ImageUploadException("Количество фото не должно превышать 10");
         }
         Ad ad = adMapper.toModel(dto);

@@ -4,6 +4,7 @@ import com.dimidev.marketplace.controller.api.FavoriteAdApi;
 import com.dimidev.marketplace.dto.ad.AdDto;
 import com.dimidev.marketplace.service.ad.FavoriteAdService;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -18,6 +19,7 @@ import java.util.List;
 @RequestMapping("/v1/users/{userId}/favorites")
 @RequiredArgsConstructor
 @Validated
+@Slf4j
 public class FavoriteAdController implements FavoriteAdApi {
 
     private final FavoriteAdService favoriteAdService;
@@ -25,18 +27,21 @@ public class FavoriteAdController implements FavoriteAdApi {
     @Override
     @PostMapping("/{adId}")
     public void addById(@PathVariable Long userId, @PathVariable Long adId) {
+        log.info("Получен запрос на добавление adId={} в избранное userId={}", adId, userId);
         favoriteAdService.addById(userId, adId);
     }
 
     @Override
     @GetMapping
     public List<AdDto> getAll(@PathVariable Long userId) {
+        log.info("Получен запрос на получение избранных объявлений userId={}", userId);
         return favoriteAdService.getAll(userId);
     }
 
     @Override
     @DeleteMapping("/{adId}")
     public void deleteById(@PathVariable Long userId, @PathVariable Long adId) {
+        log.info("Получен запрос на удаление adId={} из избранного userId={}", adId, userId);
         favoriteAdService.deleteById(userId, adId);
     }
 }

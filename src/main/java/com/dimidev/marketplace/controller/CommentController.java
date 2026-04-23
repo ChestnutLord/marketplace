@@ -5,6 +5,7 @@ import com.dimidev.marketplace.dto.comment.CommentCreateUpdateDto;
 import com.dimidev.marketplace.dto.comment.CommentDto;
 import com.dimidev.marketplace.service.comment.CommentService;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -21,6 +22,7 @@ import java.util.List;
 @RequestMapping("/v1/ads/{adId}/comments")
 @RequiredArgsConstructor
 @Validated
+@Slf4j
 public class CommentController implements CommentApi {
 
     private final CommentService commentService;
@@ -28,12 +30,14 @@ public class CommentController implements CommentApi {
     @Override
     @PostMapping
     public CommentDto create(@PathVariable Long adId, @RequestBody CommentCreateUpdateDto dto) {
+        log.info("Получен запрос на создание комментария для adId={}", adId);
         return commentService.create(adId, dto);
     }
 
     @Override
     @GetMapping
     public List<CommentDto> getByAdId(@PathVariable Long adId) {
+        log.info("Получен запрос на получение комментариев по adId={}", adId);
         return commentService.getByAdId(adId);
     }
 
@@ -42,12 +46,14 @@ public class CommentController implements CommentApi {
     public CommentDto update(@PathVariable Long adId,
                              @PathVariable Long id,
                              @RequestBody CommentCreateUpdateDto dto) {
+        log.info("Получен запрос на обновление комментария id={} для adId={}", id, adId);
         return commentService.update(adId, id, dto);
     }
 
     @Override
     @DeleteMapping("/{id}")
     public void deleteById(@PathVariable Long adId, @PathVariable Long id) {
+        log.info("Получен запрос на удаление комментария id={} для adId={}", id, adId);
         commentService.deleteById(adId, id);
     }
 }

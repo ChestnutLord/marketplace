@@ -8,6 +8,7 @@ import com.dimidev.marketplace.dto.ad.AdStatusParamDto;
 import com.dimidev.marketplace.dto.ad.AdStatusUpdateDto;
 import com.dimidev.marketplace.service.ad.AdService;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.MediaType;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -20,6 +21,7 @@ import java.util.List;
 @RequestMapping("/v1/ads")
 @RequiredArgsConstructor
 @Validated
+@Slf4j
 public class AdController implements AdApi {
 
     private final AdService adService;
@@ -28,6 +30,7 @@ public class AdController implements AdApi {
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public AdDto create(@RequestPart("ad") AdCreateUpdateDto dto,
                         @RequestPart(name = "images", required = false) List<MultipartFile> images) {
+        log.info("Получен запрос на создание ad");
         return adService.create(dto, images);
     }
 
@@ -37,12 +40,14 @@ public class AdController implements AdApi {
                         @RequestPart("ad") AdCreateUpdateDto dto,
                         @RequestPart(name = "deleteImageIds", required = false)List<Long> deleteImageIds,
                         @RequestPart(name = "images", required = false) List<MultipartFile> images) {
+        log.info("Получен запрос на обновление ad c id={}", id);
         return adService.update(id, dto, deleteImageIds, images);
     }
 
     @Override
     @GetMapping("/{id}")
     public AdDto getById(@PathVariable Long id) {
+        log.info("Получен запрос на получение ad по id={}", id);
         return adService.getById(id);
     }
 
@@ -53,6 +58,7 @@ public class AdController implements AdApi {
                               @RequestParam(required = false) BigDecimal priceTo,
                               @RequestParam(required = false) AdConditionParamDto condition,
                               @RequestParam(required = false) String query) {
+        log.info("Получен запрос на получение списка ad");
         return adService.getAll(categoryIds, priceFrom, priceTo, condition, query);
     }
 
@@ -64,6 +70,7 @@ public class AdController implements AdApi {
                                       @RequestParam(required = false) BigDecimal priceTo,
                                       @RequestParam(required = false) AdConditionParamDto condition,
                                       @RequestParam(required = false) List<AdStatusParamDto> statuses) {
+        log.info("Получен запрос на получение списка ad пользователя id={}", id);
         return adService.getAllByUserId(id, categoryIds, priceFrom, priceTo, condition, statuses);
     }
 
@@ -71,12 +78,14 @@ public class AdController implements AdApi {
     @Override
     @DeleteMapping("/{id}")
     public void deleteById(@PathVariable Long id) {
+        log.info("Получен запрос на удаление ad с id={}", id);
         adService.deleteById(id);
     }
 
     @Override
     @PatchMapping("/{id}/status")
     public AdDto patchStatus(@PathVariable Long id, @RequestBody AdStatusUpdateDto dto) {
+        log.info("Получен запрос на обновление статуса ad c id={}", id);
         return adService.updateStatus(id, dto.status());
     }
 }
